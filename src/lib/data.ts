@@ -16,6 +16,7 @@ export type StoryRow = {
   is_featured: boolean;
   is_series: boolean;
   is_verified: boolean;
+  is_anonymous: boolean;
   published_at: string | null;
   created_at: string;
   author_id: string;
@@ -32,7 +33,7 @@ export type StoryRow = {
 
 const STORY_SELECT = `
   id, slug, title, description, cover_key, status, story_type, location,
-  reading_minutes, view_count, rating, is_featured, is_series, is_verified,
+  reading_minutes, view_count, rating, is_featured, is_series, is_verified, is_anonymous,
   published_at, created_at, author_id, category_id,
   profiles:author_id ( id, username, display_name, avatar_url, is_verified_writer ),
   categories:category_id ( slug, name )
