@@ -41,12 +41,18 @@ function Auth() {
         options: { emailRedirectTo: window.location.origin },
       });
       setBusy(false);
-      if (error) return toast(error.message);
+      if (error) {
+        toast(error.message);
+        return;
+      }
       toast("Check your email to confirm your account.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast(error.message);
+      if (error) {
+        toast(error.message);
+        return;
+      }
       void navigate({ to: "/" });
     }
   };
