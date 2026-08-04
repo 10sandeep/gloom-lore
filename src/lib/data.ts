@@ -40,11 +40,11 @@ const STORY_SELECT = `
 `;
 
 export type DiscoverFilters = {
-  sort?: "trending" | "newest" | "most_read" | "top_rated";
-  category?: string;
-  type?: "all" | "true_experience" | "fiction";
-  length?: "all" | "short" | "long";
-  q?: string;
+  sort?: "trending" | "newest" | "most_read" | "top_rated" | undefined;
+  category?: string | undefined;
+  type?: "all" | "true_experience" | "fiction" | undefined;
+  length?: "all" | "short" | "long" | undefined;
+  q?: string | undefined;
 };
 
 export const categoriesQuery = () =>

@@ -6,7 +6,12 @@ import { SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/utils";
 
-type Search = { category?: string; sort?: DiscoverFilters["sort"]; type?: DiscoverFilters["type"]; length?: DiscoverFilters["length"] };
+type Search = {
+  category?: string | undefined;
+  sort?: DiscoverFilters["sort"];
+  type?: DiscoverFilters["type"];
+  length?: DiscoverFilters["length"];
+};
 
 export const Route = createFileRoute("/discover")({
   component: Discover,
@@ -74,7 +79,7 @@ function Discover() {
   const stories = useQuery(storiesQuery(search, 48));
 
   const set = (patch: Partial<Search>) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch }) });
+    navigate({ search: { ...search, ...patch } });
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-32 pb-24 sm:px-6">

@@ -96,7 +96,10 @@ function StoryPage() {
   );
 
   const react = async (key: string) => {
-    if (!profile?.id || !story?.id) return toast("Sign in to react.");
+    if (!profile?.id || !story?.id) {
+      toast("Sign in to react.");
+      return;
+    }
     await supabase
       .from("story_reactions")
       .insert({ story_id: story.id, profile_id: profile.id, reaction: key as never });
@@ -104,7 +107,10 @@ function StoryPage() {
   };
 
   const bookmark = async () => {
-    if (!profile?.id || !story?.id) return toast("Sign in to save stories.");
+    if (!profile?.id || !story?.id) {
+      toast("Sign in to save stories.");
+      return;
+    }
     await supabase.from("bookmarks").insert({ profile_id: profile.id, story_id: story.id });
     toast("Saved to your library.");
   };
@@ -114,7 +120,10 @@ function StoryPage() {
     const { error } = await supabase
       .from("comments")
       .insert({ story_id: story.id, author_id: profile.id, body: body.trim() });
-    if (error) return toast(error.message);
+    if (error) {
+      toast(error.message);
+      return;
+    }
     setBody("");
     void qc.invalidateQueries({ queryKey: ["comments", story.id] });
   };
