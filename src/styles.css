@@ -351,3 +351,67 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Horror atmosphere ---------- */
+
+@utility scanlines {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.25;
+    background: repeating-linear-gradient(
+      to bottom,
+      oklch(0 0 0 / 0%) 0px,
+      oklch(0 0 0 / 0%) 2px,
+      oklch(0 0 0 / 22%) 3px,
+      oklch(0 0 0 / 0%) 4px
+    );
+  }
+}
+
+@utility blood-rule {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-accent) 18%,
+    var(--color-gold) 50%,
+    var(--color-accent) 82%,
+    transparent
+  );
+  opacity: 0.5;
+}
+
+@utility candle {
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 0 60px -18px oklch(0.742 0.079 82 / 45%);
+}
+
+@utility eerie-text {
+  text-shadow:
+    0 0 1px oklch(0.487 0.191 25.8 / 65%),
+    0 0 22px oklch(0.487 0.191 25.8 / 35%);
+}
+
+@utility haunt-hover {
+  transition: text-shadow 0.5s var(--ease-slow), color 0.5s var(--ease-slow);
+  &:hover {
+    text-shadow:
+      1.5px 0 0 oklch(0.487 0.191 25.8 / 70%),
+      -1.5px 0 0 oklch(0.5 0.02 260 / 60%);
+  }
+}
+
+@utility ink-panel {
+  background: linear-gradient(
+    160deg,
+    oklch(0.199 0.003 285) 0%,
+    oklch(0.16 0.006 25) 100%
+  );
+  border: 1px solid var(--color-border);
+}
