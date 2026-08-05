@@ -11,8 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as SeriesRouteImport } from './routes/series'
 import { Route as TrueEncountersRouteImport } from './routes/true-encounters'
+import { Route as WriteRouteImport } from './routes/write'
 import { Route as WritersRouteImport } from './routes/writers'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
@@ -27,14 +33,44 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeriesRoute = SeriesRouteImport.update({
+  id: '/series',
+  path: '/series',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrueEncountersRoute = TrueEncountersRouteImport.update({
   id: '/true-encounters',
   path: '/true-encounters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WriteRoute = WriteRouteImport.update({
+  id: '/write',
+  path: '/write',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WritersRoute = WritersRouteImport.update({
@@ -56,8 +92,14 @@ const UUsernameRoute = UUsernameRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
+  '/library': typeof LibraryRoute
+  '/notifications': typeof NotificationsRoute
+  '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
+  '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
@@ -65,8 +107,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
+  '/library': typeof LibraryRoute
+  '/notifications': typeof NotificationsRoute
+  '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
+  '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
@@ -75,8 +123,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
+  '/library': typeof LibraryRoute
+  '/notifications': typeof NotificationsRoute
+  '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
+  '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
@@ -86,8 +140,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/community'
+    | '/dashboard'
     | '/discover'
+    | '/library'
+    | '/notifications'
+    | '/series'
     | '/true-encounters'
+    | '/write'
     | '/writers'
     | '/story/$slug'
     | '/u/$username'
@@ -95,8 +155,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/community'
+    | '/dashboard'
     | '/discover'
+    | '/library'
+    | '/notifications'
+    | '/series'
     | '/true-encounters'
+    | '/write'
     | '/writers'
     | '/story/$slug'
     | '/u/$username'
@@ -104,8 +170,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/community'
+    | '/dashboard'
     | '/discover'
+    | '/library'
+    | '/notifications'
+    | '/series'
     | '/true-encounters'
+    | '/write'
     | '/writers'
     | '/story/$slug'
     | '/u/$username'
@@ -114,8 +186,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  CommunityRoute: typeof CommunityRoute
+  DashboardRoute: typeof DashboardRoute
   DiscoverRoute: typeof DiscoverRoute
+  LibraryRoute: typeof LibraryRoute
+  NotificationsRoute: typeof NotificationsRoute
+  SeriesRoute: typeof SeriesRoute
   TrueEncountersRoute: typeof TrueEncountersRoute
+  WriteRoute: typeof WriteRoute
   WritersRoute: typeof WritersRoute
   StorySlugRoute: typeof StorySlugRoute
   UUsernameRoute: typeof UUsernameRoute
@@ -137,6 +215,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discover': {
       id: '/discover'
       path: '/discover'
@@ -144,11 +236,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/series': {
+      id: '/series'
+      path: '/series'
+      fullPath: '/series'
+      preLoaderRoute: typeof SeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/true-encounters': {
       id: '/true-encounters'
       path: '/true-encounters'
       fullPath: '/true-encounters'
       preLoaderRoute: typeof TrueEncountersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/write': {
+      id: '/write'
+      path: '/write'
+      fullPath: '/write'
+      preLoaderRoute: typeof WriteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/writers': {
@@ -178,8 +298,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  CommunityRoute: CommunityRoute,
+  DashboardRoute: DashboardRoute,
   DiscoverRoute: DiscoverRoute,
+  LibraryRoute: LibraryRoute,
+  NotificationsRoute: NotificationsRoute,
+  SeriesRoute: SeriesRoute,
   TrueEncountersRoute: TrueEncountersRoute,
+  WriteRoute: WriteRoute,
   WritersRoute: WritersRoute,
   StorySlugRoute: StorySlugRoute,
   UUsernameRoute: UUsernameRoute,

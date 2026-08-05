@@ -1,3 +1,4 @@
+import { compactNumber } from "@/lib/format";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { heroImage } from "@/lib/covers";
@@ -50,7 +51,7 @@ export function Hero({ stats }: { stats: { stories: number; writers: number; rea
             ["Reads", stats.reads],
           ].map(([label, value]) => (
             <div key={label as string}>
-              <dd className="font-display text-3xl">{value as number}</dd>
+              <dd className="font-display text-3xl">{compactNumber(value as number)}</dd>
               <dt className="eyebrow mt-1 text-[10px]">{label as string}</dt>
             </div>
           ))}
