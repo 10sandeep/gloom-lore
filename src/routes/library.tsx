@@ -97,12 +97,9 @@ function LibraryPage() {
             ) : (
               <EmptyState
                 title="No saved stories"
-                description="Bookmark a story and it will wait for you here."
-                action={
-                  <Button variant="veil" asChild>
-                    <Link to="/discover">Find something</Link>
-                  </Button>
-                }
+                line="Bookmark a story and it will wait for you here."
+                ctaLabel="Find something"
+                ctaTo="/discover"
               />
             )}
           </TabsContent>
@@ -140,7 +137,7 @@ function LibraryPage() {
             ) : (
               <EmptyState
                 title="Nothing half-read"
-                description="Start a story — we'll remember where you stopped."
+                line="Start a story — we'll remember where you stopped."
               />
             )}
           </TabsContent>

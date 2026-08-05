@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as LibraryRouteImport } from './routes/library'
 import { Route as TrueEncountersRouteImport } from './routes/true-encounters'
 import { Route as WritersRouteImport } from './routes/writers'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
@@ -30,6 +31,11 @@ const AuthRoute = AuthRouteImport.update({
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrueEncountersRoute = TrueEncountersRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
+  '/library': typeof LibraryRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
+  '/library': typeof LibraryRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
+  '/library': typeof LibraryRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/discover'
+    | '/library'
     | '/true-encounters'
     | '/writers'
     | '/story/$slug'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/discover'
+    | '/library'
     | '/true-encounters'
     | '/writers'
     | '/story/$slug'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/discover'
+    | '/library'
     | '/true-encounters'
     | '/writers'
     | '/story/$slug'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   DiscoverRoute: typeof DiscoverRoute
+  LibraryRoute: typeof LibraryRoute
   TrueEncountersRoute: typeof TrueEncountersRoute
   WritersRoute: typeof WritersRoute
   StorySlugRoute: typeof StorySlugRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/discover'
       fullPath: '/discover'
       preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/true-encounters': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   DiscoverRoute: DiscoverRoute,
+  LibraryRoute: LibraryRoute,
   TrueEncountersRoute: TrueEncountersRoute,
   WritersRoute: WritersRoute,
   StorySlugRoute: StorySlugRoute,
