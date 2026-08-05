@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import {
   chaptersQuery,
   commentsQuery,
+  isBookmarkedQuery,
   reactionsQuery,
   storiesQuery,
   storyQuery,
@@ -53,6 +54,7 @@ function StoryPage() {
   const { data: chapters = [] } = useQuery(chaptersQuery(story?.id));
   const { data: reactionCounts = {} } = useQuery(reactionsQuery(story?.id));
   const { data: comments = [] } = useQuery(commentsQuery(story?.id));
+  const { data: saved = false } = useQuery(isBookmarkedQuery(profile?.id, story?.id));
   const { data: related = [] } = useQuery(
     storiesQuery({ category: story?.categories?.slug ?? undefined }, 4),
   );
@@ -90,6 +92,15 @@ function StoryPage() {
     return () => clearTimeout(t);
   }, [profile?.id, story?.id, chapter, progress]);
 
+  // Count a read once per mount
+  useEffect(() => {
+    if (!story?.id) return;
+    void supabase.from("story_views").insert({
+      story_id: story.id,
+      profile_id: profile?.id ?? null,
+    });
+  }, [story?.id, profile?.id]);
+
   const paragraphs = useMemo(
     () => (chapter?.content ?? "").split("\n").filter(Boolean),
     [chapter],
@@ -102,6 +113,11 @@ function StoryPage() {
     }
     await supabase
       .from("story_reactions")
+      .delete()
+      .eq("story_id", story.id)
+      .eq("profile_id", profile.id);
+    await supabase
+      .from("story_reactions")
       .insert({ story_id: story.id, profile_id: profile.id, reaction: key as never });
     void qc.invalidateQueries({ queryKey: ["reactions", story.id] });
   };
@@ -111,8 +127,19 @@ function StoryPage() {
       toast("Sign in to save stories.");
       return;
     }
-    await supabase.from("bookmarks").insert({ profile_id: profile.id, story_id: story.id });
-    toast("Saved to your library.");
+    if (saved) {
+      await supabase
+        .from("bookmarks")
+        .delete()
+        .eq("profile_id", profile.id)
+        .eq("story_id", story.id);
+      toast("Removed from your library.");
+    } else {
+      await supabase.from("bookmarks").insert({ profile_id: profile.id, story_id: story.id });
+      toast("Saved to your library.");
+    }
+    void qc.invalidateQueries({ queryKey: ["bookmarked", profile.id, story.id] });
+    void qc.invalidateQueries({ queryKey: ["bookmarks", profile.id] });
   };
 
   const postComment = async () => {
@@ -187,7 +214,8 @@ function StoryPage() {
               <Eye className="size-3" /> {compactNumber(story.view_count)}
             </span>
             <Button variant="quiet" size="sm" onClick={bookmark}>
-              <Bookmark className="size-3" /> Save
+              <Bookmark className={cn("size-3", saved && "fill-current text-accent")} />{" "}
+              {saved ? "Saved" : "Save"}
             </Button>
           </div>
         </div>
