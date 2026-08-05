@@ -15,6 +15,7 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SeriesRouteImport } from './routes/series'
 import { Route as TrueEncountersRouteImport } from './routes/true-encounters'
 import { Route as WriteRouteImport } from './routes/write'
@@ -50,6 +51,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
 const LibraryRoute = LibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeriesRoute = SeriesRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
+  '/notifications': typeof NotificationsRoute
   '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
+  '/notifications': typeof NotificationsRoute
   '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
+  '/notifications': typeof NotificationsRoute
   '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/discover'
     | '/library'
+    | '/notifications'
     | '/series'
     | '/true-encounters'
     | '/write'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/discover'
     | '/library'
+    | '/notifications'
     | '/series'
     | '/true-encounters'
     | '/write'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/discover'
     | '/library'
+    | '/notifications'
     | '/series'
     | '/true-encounters'
     | '/write'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DiscoverRoute: typeof DiscoverRoute
   LibraryRoute: typeof LibraryRoute
+  NotificationsRoute: typeof NotificationsRoute
   SeriesRoute: typeof SeriesRoute
   TrueEncountersRoute: typeof TrueEncountersRoute
   WriteRoute: typeof WriteRoute
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/series': {
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DiscoverRoute: DiscoverRoute,
   LibraryRoute: LibraryRoute,
+  NotificationsRoute: NotificationsRoute,
   SeriesRoute: SeriesRoute,
   TrueEncountersRoute: TrueEncountersRoute,
   WriteRoute: WriteRoute,
