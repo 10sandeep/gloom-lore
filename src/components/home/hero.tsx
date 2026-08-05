@@ -1,3 +1,4 @@
+import { compactNumber } from "@/lib/format";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { heroImage } from "@/lib/covers";
