@@ -187,3 +187,132 @@ export const commentsQuery = (storyId?: string) =>
       return data ?? [];
     },
   });
+
+export const bookmarksQuery = (profileId?: string) =>
+  queryOptions({
+    queryKey: ["bookmarks", profileId],
+    enabled: !!profileId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookmarks")
+        .select(`created_at, stories:story_id ( ${STORY_SELECT} )`)
+        .eq("profile_id", profileId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? [])
+        .map((r) => r.stories as unknown as StoryRow)
+        .filter(Boolean);
+    },
+  });
+
+export const readingProgressQuery = (profileId?: string) =>
+  queryOptions({
+    queryKey: ["reading-progress", profileId],
+    enabled: !!profileId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reading_progress")
+        .select(`chapter_number, percent, updated_at, stories:story_id ( ${STORY_SELECT} )`)
+        .eq("profile_id", profileId!)
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({
+        percent: r.percent,
+        chapter_number: r.chapter_number,
+        updated_at: r.updated_at,
+        story: r.stories as unknown as StoryRow,
+      })).filter((r) => r.story);
+    },
+  });
+
+export const notificationsQuery = (profileId?: string) =>
+  queryOptions({
+    queryKey: ["notifications", profileId],
+    enabled: !!profileId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .eq("profile_id", profileId!)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+export const myStoriesQuery = (profileId?: string) =>
+  queryOptions({
+    queryKey: ["my-stories", profileId],
+    enabled: !!profileId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("stories")
+        .select(STORY_SELECT)
+        .eq("author_id", profileId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as StoryRow[];
+    },
+  });
+
+export const seriesQuery = () =>
+  queryOptions({
+    queryKey: ["series"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("stories")
+        .select(STORY_SELECT)
+        .eq("status", "published")
+        .eq("is_series", true)
+        .order("view_count", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as StoryRow[];
+    },
+  });
+
+export const isBookmarkedQuery = (profileId?: string, storyId?: string) =>
+  queryOptions({
+    queryKey: ["bookmarked", profileId, storyId],
+    enabled: !!profileId && !!storyId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookmarks")
+        .select("story_id")
+        .eq("profile_id", profileId!)
+        .eq("story_id", storyId!)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
+
+export const followStatsQuery = (profileId?: string) =>
+  queryOptions({
+    queryKey: ["follow-stats", profileId],
+    enabled: !!profileId,
+    queryFn: async () => {
+      const [followers, following] = await Promise.all([
+        supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", profileId!),
+        supabase.from("follows").select("following_id", { count: "exact", head: true }).eq("follower_id", profileId!),
+      ]);
+      return { followers: followers.count ?? 0, following: following.count ?? 0 };
+    },
+  });
+
+export const recentCommentsQuery = (limit = 12) =>
+  queryOptions({
+    queryKey: ["recent-comments", limit],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("comments")
+        .select(
+          "id, body, created_at, profiles:author_id ( username, display_name, is_verified_writer ), stories:story_id ( slug, title )",
+        )
+        .eq("is_removed", false)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
