@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as TrueEncountersRouteImport } from './routes/true-encounters'
+import { Route as WriteRouteImport } from './routes/write'
 import { Route as WritersRouteImport } from './routes/writers'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
@@ -43,6 +44,11 @@ const TrueEncountersRoute = TrueEncountersRouteImport.update({
   path: '/true-encounters',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WriteRoute = WriteRouteImport.update({
+  id: '/write',
+  path: '/write',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WritersRoute = WritersRouteImport.update({
   id: '/writers',
   path: '/writers',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
   '/true-encounters': typeof TrueEncountersRoute
+  '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
   '/true-encounters': typeof TrueEncountersRoute
+  '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
   '/true-encounters': typeof TrueEncountersRoute
+  '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/library'
     | '/true-encounters'
+    | '/write'
     | '/writers'
     | '/story/$slug'
     | '/u/$username'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/library'
     | '/true-encounters'
+    | '/write'
     | '/writers'
     | '/story/$slug'
     | '/u/$username'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/library'
     | '/true-encounters'
+    | '/write'
     | '/writers'
     | '/story/$slug'
     | '/u/$username'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   DiscoverRoute: typeof DiscoverRoute
   LibraryRoute: typeof LibraryRoute
   TrueEncountersRoute: typeof TrueEncountersRoute
+  WriteRoute: typeof WriteRoute
   WritersRoute: typeof WritersRoute
   StorySlugRoute: typeof StorySlugRoute
   UUsernameRoute: typeof UUsernameRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrueEncountersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/write': {
+      id: '/write'
+      path: '/write'
+      fullPath: '/write'
+      preLoaderRoute: typeof WriteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/writers': {
       id: '/writers'
       path: '/writers'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverRoute: DiscoverRoute,
   LibraryRoute: LibraryRoute,
   TrueEncountersRoute: TrueEncountersRoute,
+  WriteRoute: WriteRoute,
   WritersRoute: WritersRoute,
   StorySlugRoute: StorySlugRoute,
   UUsernameRoute: UUsernameRoute,
