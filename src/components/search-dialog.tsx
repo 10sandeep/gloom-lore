@@ -33,7 +33,7 @@ export function SearchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="top-[18%] max-w-xl translate-y-0 border-border bg-card p-0">
-        <DialogTitle className="sr-only">Search Nocturne</DialogTitle>
+        <DialogTitle className="sr-only">Search Galpalipi</DialogTitle>
         <div className="flex items-center gap-3 border-b border-border px-5 py-4">
           <Search className="size-4 text-faint" />
           <input

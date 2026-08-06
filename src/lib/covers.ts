@@ -4,6 +4,7 @@ import hostel from "@/assets/cover-hostel.jpg";
 import forest from "@/assets/cover-forest.jpg";
 import village from "@/assets/cover-village.jpg";
 import platform from "@/assets/hero-platform.jpg";
+import heroIllustration from "@/assets/hero.png";
 
 export const COVERS: Record<string, string> = {
   banyan,
@@ -15,7 +16,9 @@ export const COVERS: Record<string, string> = {
 };
 
 export function coverFor(key?: string | null): string {
-  return (key && COVERS[key]) || platform;
+  if (!key) return platform;
+  if (key.startsWith("http")) return key; // uploaded storage URL
+  return COVERS[key] || platform;
 }
 
-export { platform as heroImage };
+export { heroIllustration as heroImage };

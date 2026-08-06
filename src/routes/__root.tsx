@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -17,6 +18,7 @@ import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Atmosphere } from "@/components/atmosphere";
+import { AuthContext, useAuthState } from "@/hooks/use-auth";
 
 function NotFoundComponent() {
   return (
@@ -78,16 +80,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Nocturne — Horror Stories That Follow You After Dark" },
+      { title: "Galpalipi — Horror Stories That Follow You After Dark" },
       {
         name: "description",
         content:
           "Read terrifying fiction, true paranormal encounters and forgotten Indian legends — or publish the story that still keeps you awake.",
       },
-      { property: "og:site_name", content: "Nocturne" },
+      { property: "og:site_name", content: "Galpalipi" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#080808" },
+      { name: "theme-color", content: "#F5F2EC" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -95,9 +97,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Eczar:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Eczar:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "512x512" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
     scripts: [
       {
@@ -105,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Nocturne",
+          name: "Galpalipi",
           description: "A community for horror fiction and true paranormal encounters.",
         }),
       },
@@ -133,19 +137,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const auth = useAuthState();
+  const isAdmin = useRouterState({ select: (s) => s.location.pathname.startsWith("/admin") });
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
-        <Navbar />
-        <main className="flex-1 pb-20 lg:pb-0">
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </main>
-        <Footer />
-        <MobileTabBar />
-      </div>
-      <Toaster position="bottom-right" />
+      <AuthContext.Provider value={auth}>
+        <div className="flex min-h-screen flex-col">
+          {!isAdmin && <Navbar />}
+          <main className={isAdmin ? "flex-1" : "flex-1 pb-20 lg:pb-0"}>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </main>
+          {!isAdmin && <Footer />}
+          {!isAdmin && <MobileTabBar />}
+        </div>
+        <Toaster position="bottom-right" />
+      </AuthContext.Provider>
     </QueryClientProvider>
   );
 }

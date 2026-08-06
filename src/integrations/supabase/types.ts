@@ -534,6 +534,7 @@ export type Database = {
           location: string | null
           published_at: string | null
           rating: number
+          reaction_counts: Json
           reading_minutes: number
           slug: string
           status: Database["public"]["Enums"]["story_status"]
@@ -558,6 +559,7 @@ export type Database = {
           location?: string | null
           published_at?: string | null
           rating?: number
+          reaction_counts?: Json
           reading_minutes?: number
           slug: string
           status?: Database["public"]["Enums"]["story_status"]
@@ -582,6 +584,7 @@ export type Database = {
           location?: string | null
           published_at?: string | null
           rating?: number
+          reaction_counts?: Json
           reading_minutes?: number
           slug?: string
           status?: Database["public"]["Enums"]["story_status"]
@@ -783,6 +786,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_admin_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -791,7 +798,15 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      my_profile_id: { Args: never; Returns: string }
+      my_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
+      record_story_view: {
+        Args: { p_story_id: string; p_profile_id?: string | null }
+        Returns: undefined
+      }
+      save_reading_progress: {
+        Args: { p_story_id: string; p_chapter_number: number; p_percent: number }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

@@ -9,12 +9,12 @@ export const Route = createFileRoute("/true-encounters")({
   component: TrueEncounters,
   head: () => ({
     meta: [
-      { title: "True Paranormal Encounters — Nocturne" },
+      { title: "True Paranormal Encounters — Galpalipi" },
       {
         name: "description",
         content: "Real, first-hand paranormal experiences submitted by readers across India.",
       },
-      { property: "og:title", content: "True Paranormal Encounters — Nocturne" },
+      { property: "og:title", content: "True Paranormal Encounters — Galpalipi" },
       { property: "og:description", content: "They swear it really happened." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/true-encounters" },

@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { categoriesQuery, storiesQuery, type DiscoverFilters } from "@/lib/data";
-import { StoryCard, StoryCardSkeleton } from "@/components/story-card";
+import { useLanguage, useT } from "@/hooks/use-language";
+import { StoryListCard, StoryListCardSkeleton } from "@/components/story-card";
 import { SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/utils";
@@ -23,12 +24,12 @@ export const Route = createFileRoute("/discover")({
   }),
   head: () => ({
     meta: [
-      { title: "Discover Horror Stories — Nocturne" },
+      { title: "Discover Horror Stories — Galpalipi" },
       {
         name: "description",
         content: "Filter horror fiction and true encounters by category, length, language and rating.",
       },
-      { property: "og:title", content: "Discover Horror Stories — Nocturne" },
+      { property: "og:title", content: "Discover Horror Stories — Galpalipi" },
       { property: "og:description", content: "Browse trending, newest and highest-rated horror." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/discover" },
@@ -37,34 +38,16 @@ export const Route = createFileRoute("/discover")({
   }),
 });
 
-const SORTS = [
-  ["trending", "Trending"],
-  ["newest", "Newest"],
-  ["most_read", "Most read"],
-  ["top_rated", "Highest rated"],
-] as const;
-
-const TYPES = [
-  ["all", "Everything"],
-  ["true_experience", "True stories"],
-  ["fiction", "Fiction"],
-] as const;
-
-const LENGTHS = [
-  ["all", "Any length"],
-  ["short", "Short reads"],
-  ["long", "Long reads"],
-] as const;
 
 function Chip({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       className={cn(
-        "cursor-pointer rounded-full border px-4 py-1.5 text-xs transition-colors",
+        "cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-all duration-200",
         active
-          ? "border-accent/60 bg-primary/20 text-foreground"
-          : "border-border text-muted-foreground hover:text-foreground",
+          ? "border-transparent bg-primary text-primary-foreground shadow-sm"
+          : "border-border bg-card text-muted-foreground hover:border-accent/35 hover:bg-elevated hover:text-foreground",
       )}
     >
       {label}
@@ -75,59 +58,117 @@ function Chip({ active, label, onClick }: { active: boolean; label: string; onCl
 function Discover() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/discover" });
+  const { lang, current: langInfo } = useLanguage();
+  const t = useT();
   const categories = useQuery(categoriesQuery());
-  const stories = useQuery(storiesQuery(search, 48));
+  const stories = useQuery(
+    storiesQuery({ ...search, language: lang as DiscoverFilters["language"] }, 48),
+  );
 
   const set = (patch: Partial<Search>) =>
     navigate({ search: { ...search, ...patch } });
 
+  const SORTS: [string, string][] = [
+    ["trending", t.discover.trending],
+    ["newest", t.discover.newest],
+    ["most_read", t.discover.mostRead],
+    ["top_rated", t.discover.highestRated],
+  ];
+  const TYPES: [string, string][] = [
+    ["all", t.discover.everything],
+    ["true_experience", t.discover.trueStories],
+    ["fiction", t.discover.fiction],
+  ];
+  const LENGTHS: [string, string][] = [
+    ["all", t.discover.anyLength],
+    ["short", t.discover.shortReads],
+    ["long", t.discover.longReads],
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 pt-32 pb-24 sm:px-6">
       <SectionHeader
-        eyebrow="Discover"
-        title="Find what you're not ready for."
-        subtitle="Filter by mood, length and truth."
+        eyebrow={t.discover.eyebrow}
+        title={t.discover.title}
+        subtitle={t.discover.subtitle}
       />
 
-      <div className="space-y-3 border-y border-border py-5">
-        <div className="flex flex-wrap gap-2">
-          {SORTS.map(([v, l]) => (
-            <Chip key={v} active={search.sort === v} label={l} onClick={() => set({ sort: v })} />
-          ))}
+      {/* Filter bar */}
+      <div className="space-y-3 rounded-2xl border border-border bg-card px-4 py-4 sm:px-5">
+        {/* Row 1: Sort */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="w-14 shrink-0 text-[10px] font-semibold uppercase tracking-widest text-faint">{t.discover.sort}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {SORTS.map(([v, l]) => (
+              <Chip key={v} active={search.sort === v} label={l} onClick={() => set({ sort: v as Search["sort"] })} />
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {TYPES.map(([v, l]) => (
-            <Chip key={v} active={search.type === v} label={l} onClick={() => set({ type: v })} />
-          ))}
-          {LENGTHS.map(([v, l]) => (
-            <Chip key={v} active={search.length === v} label={l} onClick={() => set({ length: v })} />
-          ))}
+
+        <div className="h-px bg-border" />
+
+        {/* Row 2: Type + Length */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="w-14 shrink-0 text-[10px] font-semibold uppercase tracking-widest text-faint">{t.discover.type}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {TYPES.map(([v, l]) => (
+              <Chip key={v} active={search.type === v} label={l} onClick={() => set({ type: v as Search["type"] })} />
+            ))}
+            <span className="mx-1 text-border">|</span>
+            {LENGTHS.map(([v, l]) => (
+              <Chip key={v} active={search.length === v} label={l} onClick={() => set({ length: v as Search["length"] })} />
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Chip
-            active={!search.category}
-            label="All categories"
-            onClick={() => set({ category: undefined })}
-          />
-          {(categories.data ?? []).map((c) => (
+
+        <div className="h-px bg-border" />
+
+        {/* Row 3: Category */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="w-14 shrink-0 text-[10px] font-semibold uppercase tracking-widest text-faint">{t.discover.genre}</span>
+          <div className="flex flex-wrap gap-1.5">
             <Chip
-              key={c.id}
-              active={search.category === c.slug}
-              label={c.name}
-              onClick={() => set({ category: c.slug })}
+              active={!search.category}
+              label={t.discover.all}
+              onClick={() => set({ category: undefined })}
             />
-          ))}
+            {(categories.data ?? []).map((c) => (
+              <Chip
+                key={c.id}
+                active={search.category === c.slug}
+                label={c.name}
+                onClick={() => set({ category: c.slug })}
+              />
+            ))}
+          </div>
         </div>
+
+        {/* Language banner — only shown when non-default language is active */}
+        {lang !== "all" && (
+          <div className="flex items-center gap-2 rounded-xl bg-primary/8 px-3 py-2">
+            <span className="text-sm">{langInfo.flag}</span>
+            <span className="text-xs font-medium text-primary">
+              Showing {langInfo.label} stories — change in the navbar language picker
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* Results count */}
+      {!stories.isLoading && (stories.data?.length ?? 0) > 0 && (
+        <p className="mt-5 text-[12px] text-faint">
+          {t.discover.found(stories.data!.length)}
+        </p>
+      )}
+
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {stories.isLoading
-          ? Array.from({ length: 8 }).map((_, i) => <StoryCardSkeleton key={i} />)
-          : (stories.data ?? []).map((s) => <StoryCard key={s.id} story={s} />)}
+          ? Array.from({ length: 9 }).map((_, i) => <StoryListCardSkeleton key={i} />)
+          : (stories.data ?? []).map((s) => <StoryListCard key={s.id} story={s} />)}
       </div>
 
       {!stories.isLoading && (stories.data ?? []).length === 0 && (
-        <div className="mt-10">
+        <div className="mt-12">
           <EmptyState
             title="Nothing here… yet."
             line="No story matches those filters. Loosen them, or write the one that's missing."

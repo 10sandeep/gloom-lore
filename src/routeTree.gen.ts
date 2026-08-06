@@ -10,22 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SeriesRouteImport } from './routes/series'
 import { Route as TrueEncountersRouteImport } from './routes/true-encounters'
 import { Route as WriteRouteImport } from './routes/write'
 import { Route as WritersRouteImport } from './routes/writers'
+import { Route as EditSlugRouteImport } from './routes/edit.$slug'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -58,6 +66,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SeriesRoute = SeriesRouteImport.update({
   id: '/series',
   path: '/series',
@@ -78,6 +91,11 @@ const WritersRoute = WritersRouteImport.update({
   path: '/writers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditSlugRoute = EditSlugRouteImport.update({
+  id: '/edit/$slug',
+  path: '/edit/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StorySlugRoute = StorySlugRouteImport.update({
   id: '/story/$slug',
   path: '/story/$slug',
@@ -91,47 +109,56 @@ const UUsernameRoute = UUsernameRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
   '/notifications': typeof NotificationsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
+  '/edit/$slug': typeof EditSlugRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
   '/notifications': typeof NotificationsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
+  '/edit/$slug': typeof EditSlugRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/library': typeof LibraryRoute
   '/notifications': typeof NotificationsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/series': typeof SeriesRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
+  '/edit/$slug': typeof EditSlugRoute
   '/story/$slug': typeof StorySlugRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -139,62 +166,74 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/auth'
     | '/community'
     | '/dashboard'
     | '/discover'
     | '/library'
     | '/notifications'
+    | '/reset-password'
     | '/series'
     | '/true-encounters'
     | '/write'
     | '/writers'
+    | '/edit/$slug'
     | '/story/$slug'
     | '/u/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/auth'
     | '/community'
     | '/dashboard'
     | '/discover'
     | '/library'
     | '/notifications'
+    | '/reset-password'
     | '/series'
     | '/true-encounters'
     | '/write'
     | '/writers'
+    | '/edit/$slug'
     | '/story/$slug'
     | '/u/$username'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/auth'
     | '/community'
     | '/dashboard'
     | '/discover'
     | '/library'
     | '/notifications'
+    | '/reset-password'
     | '/series'
     | '/true-encounters'
     | '/write'
     | '/writers'
+    | '/edit/$slug'
     | '/story/$slug'
     | '/u/$username'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
   DashboardRoute: typeof DashboardRoute
   DiscoverRoute: typeof DiscoverRoute
   LibraryRoute: typeof LibraryRoute
   NotificationsRoute: typeof NotificationsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SeriesRoute: typeof SeriesRoute
   TrueEncountersRoute: typeof TrueEncountersRoute
   WriteRoute: typeof WriteRoute
   WritersRoute: typeof WritersRoute
+  EditSlugRoute: typeof EditSlugRoute
   StorySlugRoute: typeof StorySlugRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -206,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -250,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/series': {
       id: '/series'
       path: '/series'
@@ -278,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WritersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/edit/$slug': {
+      id: '/edit/$slug'
+      path: '/edit/$slug'
+      fullPath: '/edit/$slug'
+      preLoaderRoute: typeof EditSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/story/$slug': {
       id: '/story/$slug'
       path: '/story/$slug'
@@ -297,19 +357,32 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
   DashboardRoute: DashboardRoute,
   DiscoverRoute: DiscoverRoute,
   LibraryRoute: LibraryRoute,
   NotificationsRoute: NotificationsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SeriesRoute: SeriesRoute,
   TrueEncountersRoute: TrueEncountersRoute,
   WriteRoute: WriteRoute,
   WritersRoute: WritersRoute,
+  EditSlugRoute: EditSlugRoute,
   StorySlugRoute: StorySlugRoute,
   UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

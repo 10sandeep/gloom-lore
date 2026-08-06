@@ -14,14 +14,14 @@ export const Route = createFileRoute("/notifications")({
   component: NotificationsPage,
   head: () => ({
     meta: [
-      { title: "Notifications — Nocturne" },
+      { title: "Notifications — Galpalipi" },
       {
         name: "description",
         content: "Replies, follows and reactions on the horror stories you read and write.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Notifications — Nocturne" },
-      { property: "og:description", content: "Your activity on Nocturne." },
+      { property: "og:title", content: "Notifications — Galpalipi" },
+      { property: "og:description", content: "Your activity on Galpalipi." },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),

@@ -10,14 +10,14 @@ export const Route = createFileRoute("/series")({
   component: SeriesPage,
   head: () => ({
     meta: [
-      { title: "Horror Series — Multi-Chapter Nightmares | Nocturne" },
+      { title: "Horror Series — Multi-Chapter Nightmares | Galpalipi" },
       {
         name: "description",
         content:
           "Long-form horror told chapter by chapter. Follow serialised hauntings that get worse the deeper you go.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Horror Series — Nocturne" },
+      { property: "og:title", content: "Horror Series — Galpalipi" },
       { property: "og:description", content: "Multi-chapter horror serials that unravel slowly." },
       { name: "twitter:card", content: "summary_large_image" },
     ],

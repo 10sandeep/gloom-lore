@@ -12,14 +12,14 @@ export const Route = createFileRoute("/community")({
   component: CommunityPage,
   head: () => ({
     meta: [
-      { title: "Community — Readers of the Dark | Nocturne" },
+      { title: "Community — Readers of the Dark | Galpalipi" },
       {
         name: "description",
         content:
           "See what readers are whispering about tonight: the newest comments, active writers and the stories keeping everyone awake.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Community — Nocturne" },
+      { property: "og:title", content: "Community — Galpalipi" },
       {
         property: "og:description",
         content: "Live discussion from readers of horror fiction and true encounters.",

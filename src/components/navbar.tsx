@@ -13,17 +13,11 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useAuth, useProfile } from "@/hooks/use-auth";
+import { useT } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { SearchDialog } from "@/components/search-dialog";
-
-const LINKS = [
-  { to: "/", label: "Home" },
-  { to: "/discover", label: "Discover" },
-  { to: "/true-encounters", label: "True Encounters" },
-  { to: "/series", label: "Series" },
-  { to: "/writers", label: "Writers" },
-  { to: "/community", label: "Community" },
-];
+import { LanguagePicker } from "@/components/language-picker";
+import galpalipiLogo from "@/assets/galpalipi.png";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -31,6 +25,16 @@ export function Navbar() {
   const { user } = useAuth();
   const { data: profile } = useProfile();
   const router = useRouter();
+  const t = useT();
+
+  const LINKS = [
+    { to: "/", label: t.nav.home },
+    { to: "/discover", label: t.nav.discover },
+    { to: "/true-encounters", label: t.nav.trueEncounters },
+    { to: "/series", label: t.nav.series },
+    { to: "/writers", label: t.nav.writers },
+    { to: "/community", label: t.nav.community },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -56,12 +60,14 @@ export function Navbar() {
           <nav
             className={cn(
               "flex h-14 items-center justify-between rounded-full px-4 transition-all duration-500 sm:px-6",
-              scrolled ? "glass shadow-lg" : "border border-transparent",
+              scrolled
+                ? "glass shadow-lg"
+                : "border border-white/10 bg-black/35 backdrop-blur-md",
             )}
           >
-            <Link to="/" className="flex items-center gap-2.5">
-              <span className="inline-block size-1.5 rounded-full bg-accent animate-flicker" />
-              <span className="font-display text-xl tracking-[0.22em] uppercase">Nocturne</span>
+            <Link to="/" className="inline-flex items-center gap-0">
+              <img src={galpalipiLogo} alt="Galpalipi" className="block h-9 w-auto shrink-0 translate-y-1" />
+              <span className="-ml-2 font-display text-xl font-bold tracking-[0.04em] lowercase text-accent">Galpalipi</span>
             </Link>
 
             <div className="hidden items-center gap-7 lg:flex">
@@ -69,8 +75,18 @@ export function Navbar() {
                 <Link
                   key={l.to}
                   to={l.to}
-                  className="text-[13px] tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-                  activeProps={{ className: "text-foreground" }}
+                  className={cn(
+                    "haunt-hover relative text-[15px] font-medium tracking-wide transition-colors duration-300",
+                    scrolled
+                      ? "text-muted-foreground hover:text-foreground"
+                      : "text-white/75 hover:text-white",
+                  )}
+                  activeProps={{
+                    className: cn(
+                      "after:absolute after:-bottom-1 after:left-0 after:right-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-accent after:to-transparent",
+                      scrolled ? "text-foreground" : "text-white",
+                    ),
+                  }}
                   activeOptions={{ exact: l.to === "/" }}
                 >
                   {l.label}
@@ -79,27 +95,40 @@ export function Navbar() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <Button variant="ghost" size="icon" aria-label="Search" onClick={() => setSearchOpen(true)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Search"
+                className={cn(!scrolled && "text-white hover:bg-white/10")}
+                onClick={() => setSearchOpen(true)}
+              >
                 <Search />
               </Button>
+              <LanguagePicker />
 
               {user ? (
                 <>
-                  <Button variant="ghost" size="icon" aria-label="Notifications" asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Notifications"
+                    className={cn(!scrolled && "text-white hover:bg-white/10")}
+                    asChild
+                  >
                     <Link to="/notifications">
                       <Bell />
                     </Link>
                   </Button>
                   <Button variant="hero" size="sm" className="hidden sm:inline-flex" asChild>
                     <Link to="/write">
-                      <PenLine /> Write
+                      <PenLine /> {t.nav.write}
                     </Link>
                   </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button className="ml-1 cursor-pointer" aria-label="Account menu">
-                        <Avatar className="size-8 border border-border">
-                          <AvatarFallback className="bg-elevated text-xs">
+                        <Avatar className={cn("size-8 border", scrolled ? "border-border" : "border-white/30")}>
+                          <AvatarFallback className={cn("text-xs", scrolled ? "bg-elevated" : "bg-white/15 text-white")}>
                             {(profile?.display_name ?? "R").slice(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -120,29 +149,34 @@ export function Navbar() {
                       )}
                       <DropdownMenuItem asChild>
                         <Link to="/library">
-                          <BookMarked className="mr-2 size-4" /> Library
+                          <BookMarked className="mr-2 size-4" /> {t.nav.library}
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link to="/dashboard">
-                          <LayoutDashboard className="mr-2 size-4" /> Writer dashboard
+                          <LayoutDashboard className="mr-2 size-4" /> {t.nav.dashboard}
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={signOut}>
-                        <LogOut className="mr-2 size-4" /> Sign out
+                        <LogOut className="mr-2 size-4" /> {t.nav.signOut}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </>
               ) : (
                 <>
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link to="/auth">Sign In</Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={cn(!scrolled && "text-white hover:bg-white/10")}
+                    asChild
+                  >
+                    <Link to="/auth">{t.nav.signIn}</Link>
                   </Button>
                   <Button variant="hero" size="sm" className="hidden sm:inline-flex" asChild>
                     <Link to="/auth" search={{ mode: "signup" }}>
-                      Start Writing
+                      {t.nav.write}
                     </Link>
                   </Button>
                 </>

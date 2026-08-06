@@ -17,13 +17,13 @@ export const Route = createFileRoute("/library")({
   component: LibraryPage,
   head: () => ({
     meta: [
-      { title: "Your Library — Saved Horror Stories | Nocturne" },
+      { title: "Your Library — Saved Horror Stories | Galpalipi" },
       {
         name: "description",
         content: "Every story you saved and every tale you left half-read, waiting in the dark.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Your Library — Nocturne" },
+      { property: "og:title", content: "Your Library — Galpalipi" },
       { property: "og:description", content: "Saved horror stories and unfinished reads." },
       { name: "twitter:card", content: "summary_large_image" },
     ],

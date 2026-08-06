@@ -22,7 +22,13 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
     }
 
     headers.set('apikey', supabaseKey);
-    return fetch(input, { ...init, headers });
+
+    return fetch(input, {
+      ...init,
+      headers,
+      // keepalive: reuse TCP connections under high concurrency
+      keepalive: true,
+    });
   };
 }
 
@@ -46,12 +52,26 @@ function createSupabaseClient() {
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: {
       fetch: createSupabaseFetch(SUPABASE_PUBLISHABLE_KEY),
+      headers: {
+        // Ask PostgREST to return minimal response body for mutations
+        Prefer: "return=minimal",
+      },
     },
     auth: {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
       autoRefreshToken: true,
-    }
+    },
+    realtime: {
+      // Limit per-client subscriptions — prevents connection storm at 10K users.
+      // Only subscribe where needed (notifications page), not globally.
+      params: { eventsPerSecond: 10 },
+    },
+    db: {
+      // Use the Supabase connection pooler (pgBouncer) URL when available.
+      // Set VITE_SUPABASE_URL to the pooler URL (port 5432 → 6543) in production.
+      schema: "public",
+    },
   });
 }
 
