@@ -65,9 +65,9 @@ export function Navbar() {
                 : "border border-white/10 bg-black/35 backdrop-blur-md",
             )}
           >
-            <Link to="/" className="inline-flex items-center gap-0">
+            <Link to="/" className="inline-flex shrink-0 items-center gap-0">
               <img src={galpalipiLogo} alt="Galpalipi" className="block h-9 w-auto shrink-0 translate-y-1" />
-              <span className="-ml-2 font-display text-xl font-bold tracking-[0.04em] lowercase text-accent">Galpalipi</span>
+              <span className="-ml-2 hidden font-display text-xl font-bold tracking-[0.04em] lowercase text-accent sm:inline">Galpalipi</span>
             </Link>
 
             <div className="hidden items-center gap-7 lg:flex">
@@ -94,7 +94,7 @@ export function Navbar() {
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 sm:gap-1.5">
               <Button
                 variant="ghost"
                 size="icon"
