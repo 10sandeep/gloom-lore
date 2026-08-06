@@ -107,7 +107,7 @@ function FeaturedBanner({ story, rank }: { story: StoryRow; rank: number }) {
           <span className="inline-flex items-center gap-1"><Eye className="size-3" /> {compactNumber(story.view_count)}</span>
         </div>
         <div className="mt-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-accent/90 px-5 py-2 text-[11px] font-bold tracking-[0.18em] uppercase text-white shadow-lg shadow-accent/20 transition-all duration-300 group-hover:bg-accent group-hover:shadow-accent/40">
+          <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent/90 px-5 py-2 text-[11px] font-bold tracking-[0.18em] uppercase text-white shadow-lg shadow-accent/20 transition-all duration-300 group-hover:bg-accent group-hover:shadow-accent/40">
             Read now <ArrowRight className="size-3" />
           </span>
         </div>
