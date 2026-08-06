@@ -163,7 +163,7 @@ function CommentsSection({
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-background p-5 text-center">
           <p className="text-sm text-muted-foreground">
-            <Link to="/auth" search={{ mode: "login" } as never} className="font-medium text-accent hover:underline">
+            <Link to="/auth" search={{ mode: "signin" }} className="font-medium text-accent hover:underline">
               Sign in
             </Link>
             {" "}to join the discussion.
