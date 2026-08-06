@@ -106,12 +106,39 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Galpalipi",
-          description: "A community for horror fiction and true paranormal encounters.",
-        }),
+        children: JSON.stringify([
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Galpalipi",
+            alternateName: "গল্পলিপি",
+            url: "https://galpalipi.com",
+            description: "Read terrifying fiction, true paranormal encounters and forgotten Indian legends — or publish the story that still keeps you awake.",
+            potentialAction: {
+              "@type": "SearchAction",
+              target: {
+                "@type": "EntryPoint",
+                urlTemplate: "https://galpalipi.com/discover?q={search_term_string}",
+              },
+              "query-input": "required name=search_term_string",
+            },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "Galpalipi",
+            url: "https://galpalipi.com",
+            logo: {
+              "@type": "ImageObject",
+              url: "https://galpalipi.com/favicon.png",
+              width: 512,
+              height: 512,
+            },
+            sameAs: [
+              "https://github.com/10sandeep/gloom-lore",
+            ],
+          },
+        ]),
       },
     ],
   }),
