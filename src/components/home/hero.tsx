@@ -97,21 +97,21 @@ export function Hero({ stats }: { stats: { stories: number; writers: number; rea
         </div>
 
         {/* Stats */}
-        <dl className="animate-rise mt-14 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-border pt-8 [animation-delay:500ms] sm:gap-x-12">
+        <dl className="animate-rise mt-14 flex items-center gap-x-4 border-t border-border pt-8 [animation-delay:500ms] sm:gap-x-12">
           {[
             { label: t.hero.stories, value: stats.stories, Icon: BookOpen },
             { label: t.hero.writers, value: stats.writers, Icon: Users },
             { label: t.hero.reads,   value: stats.reads,   Icon: Eye },
           ].map(({ label, value, Icon }) => (
-            <div key={label} className="flex items-center gap-3">
-              <div className="grid size-9 place-items-center rounded-full bg-elevated ring-1 ring-border">
-                <Icon className="size-4 text-accent" />
+            <div key={label} className="flex items-center gap-2 sm:gap-3">
+              <div className="grid size-8 shrink-0 place-items-center rounded-full bg-elevated ring-1 ring-border sm:size-9">
+                <Icon className="size-3.5 text-accent sm:size-4" />
               </div>
               <div>
-                <dd className="font-display text-2xl font-semibold tabular-nums">
+                <dd className="font-display text-lg font-semibold tabular-nums sm:text-2xl">
                   {compactNumber(value)}
                 </dd>
-                <dt className="eyebrow mt-0.5 text-[10px]">
+                <dt className="eyebrow mt-0.5 text-[9px] sm:text-[10px]">
                   {label}
                 </dt>
               </div>
