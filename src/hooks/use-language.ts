@@ -19,15 +19,18 @@ function read(): LangCode {
 }
 
 export function useLanguage() {
-  const [lang, setLangState] = useState<LangCode>(read);
+  // Always start with "all" so SSR and client initial render match.
+  // Read localStorage after mount to avoid hydration mismatches.
+  const [lang, setLangState] = useState<LangCode>("all");
 
   const setLang = (code: LangCode) => {
     localStorage.setItem(STORAGE_KEY, code);
-    // Broadcast to every mounted component that uses this hook
     window.dispatchEvent(new CustomEvent(EVENT, { detail: code }));
   };
 
   useEffect(() => {
+    const stored = read();
+    if (stored !== "all") setLangState(stored);
     const handler = (e: Event) => setLangState((e as CustomEvent<LangCode>).detail);
     window.addEventListener(EVENT, handler);
     return () => window.removeEventListener(EVENT, handler);
