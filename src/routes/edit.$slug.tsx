@@ -7,6 +7,7 @@ import { categoriesQuery } from "@/lib/data";
 import { useProfile } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { coverFor } from "@/lib/covers";
+import { StoryLanguageSelect, type StoryLanguage } from "@/components/story-language-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,6 +46,7 @@ function EditPage() {
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
   const [storyType, setStoryType] = useState<"fiction" | "true_experience">("fiction");
+  const [language, setLanguage] = useState<StoryLanguage>("en");
   const [location, setLocation] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -61,7 +63,7 @@ function EditPage() {
     (async () => {
       const { data: story } = await supabase
         .from("stories")
-        .select("id, title, description, category_id, story_type, location, is_anonymous, cover_key, status, author_id")
+        .select("id, title, description, category_id, story_type, language, location, is_anonymous, cover_key, status")
         .eq("slug", slug)
         .maybeSingle();
 
@@ -72,6 +74,7 @@ function EditPage() {
       setDescription(story.description ?? "");
       setCategoryId(story.category_id ?? "");
       setStoryType((story.story_type as "fiction" | "true_experience") ?? "fiction");
+      setLanguage((story.language as StoryLanguage) ?? "en");
       setLocation(story.location ?? "");
       setAnonymous(story.is_anonymous ?? false);
       if (story.cover_key) {
@@ -105,8 +108,9 @@ function EditPage() {
     if (file.size > 8 * 1024 * 1024) { toast("Image must be under 8 MB."); return; }
     setUploading(true);
     const ext = file.name.split(".").pop();
-    const path = `${profile.id}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("story-covers").upload(path, file, { upsert: true });
+    // Random name: a path containing the profile id would unmask anonymous authors
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("story-covers").upload(path, file);
     if (error) { toast("Upload failed: " + error.message); setUploading(false); return; }
     const { data } = supabase.storage.from("story-covers").getPublicUrl(path);
     setCoverUrl(data.publicUrl);
@@ -130,6 +134,7 @@ function EditPage() {
         description: description.trim() || null,
         category_id: categoryId || null,
         story_type: storyType,
+        language,
         status,
         location: location.trim() || null,
         is_anonymous: anonymous,
@@ -288,6 +293,8 @@ function EditPage() {
             </Select>
           </div>
         </div>
+
+        <StoryLanguageSelect value={language} onChange={setLanguage} />
 
         {storyType === "true_experience" && (
           <div className="grid gap-6 sm:grid-cols-2">

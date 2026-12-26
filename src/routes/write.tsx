@@ -7,6 +7,7 @@ import { categoriesQuery } from "@/lib/data";
 import { useProfile } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Atmosphere } from "@/components/atmosphere";
+import { StoryLanguageSelect, type StoryLanguage } from "@/components/story-language-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -106,6 +107,7 @@ function WritePage() {
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
   const [storyType, setStoryType] = useState<"fiction" | "true_experience">("fiction");
+  const [language, setLanguage] = useState<StoryLanguage>("en");
   const [location, setLocation] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [chapters, setChapters] = useState<Chapter[]>([{ title: "Chapter One", content: "" }]);
@@ -125,15 +127,16 @@ function WritePage() {
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Keep a ref with the latest values to avoid stale closures in the debounced callback
-  const latestRef = useRef({ title, description, chapters, categoryId, storyType, location, anonymous, coverKey, autoSaveId, autoSaveSlug });
+  const latestRef = useRef({ title, description, chapters, categoryId, storyType, language, location, anonymous, coverKey, autoSaveId, autoSaveSlug });
 
   const uploadCover = async (file: File) => {
     if (!profile?.id) return;
     if (file.size > 8 * 1024 * 1024) { toast("Image must be under 8 MB."); return; }
     setUploading(true);
     const ext = file.name.split(".").pop();
-    const path = `${profile.id}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("story-covers").upload(path, file, { upsert: true });
+    // Random name: a path containing the profile id would unmask anonymous authors
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("story-covers").upload(path, file);
     if (error) { toast("Upload failed: " + error.message); setUploading(false); return; }
     const { data } = supabase.storage.from("story-covers").getPublicUrl(path);
     setCoverUrl(data.publicUrl);
@@ -143,7 +146,7 @@ function WritePage() {
 
   // Keep latestRef in sync so auto-save reads fresh values
   useEffect(() => {
-    latestRef.current = { title, description, chapters, categoryId, storyType, location, anonymous, coverKey, autoSaveId, autoSaveSlug };
+    latestRef.current = { title, description, chapters, categoryId, storyType, language, location, anonymous, coverKey, autoSaveId, autoSaveSlug };
   });
 
   const performAutoSave = useCallback(async () => {
@@ -159,6 +162,7 @@ function WritePage() {
         description: d.description.trim() || null,
         category_id: d.categoryId || null,
         story_type: d.storyType,
+        language: d.language,
         location: d.location.trim() || null,
         is_anonymous: d.anonymous,
         is_series: d.chapters.length > 1,
@@ -189,6 +193,7 @@ function WritePage() {
         author_id: profile.id,
         category_id: d.categoryId || null,
         story_type: d.storyType,
+        language: d.language,
         status: "draft",
         location: d.location.trim() || null,
         is_anonymous: d.anonymous,
@@ -226,7 +231,7 @@ function WritePage() {
     autoSaveTimer.current = setTimeout(performAutoSave, 3000);
     setAutoSaveStatus("idle");
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
-  }, [title, description, chapters, categoryId, storyType, location, anonymous, coverKey, performAutoSave]);
+  }, [title, description, chapters, categoryId, storyType, language, location, anonymous, coverKey, performAutoSave]);
 
   const words = chapters.reduce((n, c) => n + c.content.trim().split(/\s+/).filter(Boolean).length, 0);
 
@@ -254,6 +259,7 @@ function WritePage() {
         description: description.trim() || null,
         category_id: categoryId || null,
         story_type: storyType,
+        language,
         status,
         location: location.trim() || null,
         is_anonymous: anonymous,
@@ -287,6 +293,7 @@ function WritePage() {
         author_id: profile.id,
         category_id: categoryId || null,
         story_type: storyType,
+        language,
         status,
         location: location.trim() || null,
         is_anonymous: anonymous,
@@ -441,6 +448,8 @@ function WritePage() {
               </Select>
             </div>
           </div>
+
+          <StoryLanguageSelect value={language} onChange={setLanguage} />
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div>

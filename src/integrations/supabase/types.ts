@@ -525,6 +525,7 @@ export type Database = {
           created_at: string
           description: string | null
           event_date: string | null
+          fts: unknown
           id: string
           is_anonymous: boolean
           is_featured: boolean
@@ -635,6 +636,27 @@ export type Database = {
             foreignKeyName: "story_categories_story_id_fkey"
             columns: ["story_id"]
             isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      story_owners: {
+        Row: { profile_id: string; story_id: string }
+        Insert: { profile_id: string; story_id: string }
+        Update: { profile_id?: string; story_id?: string }
+        Relationships: [
+          {
+            foreignKeyName: "story_owners_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_owners_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: true
             referencedRelation: "stories"
             referencedColumns: ["id"]
           },

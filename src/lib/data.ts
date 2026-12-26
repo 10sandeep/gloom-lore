@@ -309,8 +309,9 @@ export const myStoriesQuery = (profileId?: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("stories")
-        .select(STORY_SELECT)
-        .eq("author_id", profileId!)
+        // author_id is only the public byline; story_owners knows the real author
+        .select(`${STORY_SELECT}, story_owners!inner ( profile_id )`)
+        .eq("story_owners.profile_id", profileId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as StoryRow[];
@@ -470,12 +471,13 @@ export const isFollowingQuery = (myProfileId: string | undefined, targetProfileI
     enabled:  !!myProfileId && !!targetProfileId,
     staleTime: 10_000,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("follows")
-        .select("id")
+        .select("following_id")
         .eq("follower_id", myProfileId!)
         .eq("following_id", targetProfileId!)
         .maybeSingle();
+      if (error) throw error;
       return !!data;
     },
   });

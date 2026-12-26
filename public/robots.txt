@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://galpalipi.com/sitemap.xml
+Sitemap: https://galpalipi.bloomstack.in/sitemap.xml

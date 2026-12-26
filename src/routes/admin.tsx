@@ -7,11 +7,9 @@ import {
   BookOpen,
   Check,
   Eye,
-  EyeOff,
   Feather,
   Flame,
   ImagePlus,
-  KeyRound,
   LayoutDashboard,
   Loader2,
   Lock,
@@ -29,7 +27,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { adminStatsQuery, categoriesQuery } from "@/lib/data";
-import { useProfile } from "@/hooks/use-auth";
+import { useAuth, useProfile } from "@/hooks/use-auth";
+import { StoryLanguageSelect, type StoryLanguage } from "@/components/story-language-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,98 +43,11 @@ import {
 } from "@/components/ui/select";
 import { compactNumber, timeAgo } from "@/lib/format";
 
-/* ─── Admin PIN gate (2-step verification) ───────────────────────────── */
-
-function AdminPinGate({ onVerified }: { onVerified: () => void }) {
-  const [pin, setPin] = useState("");
-  const [show, setShow] = useState(false);
-  const [error, setError] = useState(false);
-  const [attempts, setAttempts] = useState(0);
-
-  const expectedPin = import.meta.env["VITE_ADMIN_PIN"] as string | undefined;
-
-  const verify = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!expectedPin) {
-      setError(true);
-      return;
-    }
-    if (pin === expectedPin) {
-      sessionStorage.setItem("gloom_admin_ok", "1");
-      onVerified();
-    } else {
-      setError(true);
-      setAttempts((n) => n + 1);
-      setPin("");
-    }
-  };
-
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-xl">
-        <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <div className="grid size-14 place-items-center rounded-2xl bg-accent/10 ring-1 ring-accent/20">
-            <Lock className="size-6 text-accent" />
-          </div>
-          <div>
-            <h1 className="font-display text-xl font-bold">Admin Verification</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Enter your admin PIN to continue.
-            </p>
-          </div>
-        </div>
-
-        {!expectedPin ? (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            <code className="font-mono">VITE_ADMIN_PIN</code> is not set in <code>.env</code>.
-            Add it and restart the server.
-          </div>
-        ) : (
-          <form onSubmit={verify} className="space-y-4">
-            <div className="relative">
-              <input
-                type={show ? "text" : "password"}
-                value={pin}
-                onChange={(e) => { setPin(e.target.value); setError(false); }}
-                placeholder="Admin PIN"
-                autoFocus
-                className="h-11 w-full rounded-md border border-border bg-background px-4 pr-10 text-sm font-mono tracking-widest outline-none placeholder:text-faint placeholder:tracking-normal focus:border-accent/50"
-              />
-              <button
-                type="button"
-                onClick={() => setShow((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-foreground"
-              >
-                {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-
-            {error && (
-              <p className="text-xs text-destructive">
-                {attempts >= 3
-                  ? "Too many failed attempts. Check your PIN in .env."
-                  : "Incorrect PIN. Try again."}
-              </p>
-            )}
-
-            <Button variant="hero" className="w-full" type="submit">
-              <KeyRound className="size-4" /> Verify & Enter
-            </Button>
-          </form>
-        )}
-
-        <p className="mt-6 text-center text-[11px] text-faint">
-          Change the PIN anytime via <code className="font-mono">VITE_ADMIN_PIN</code> in <code>.env</code>
-        </p>
-      </div>
-    </div>
-  );
-}
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({
-  component: AdminPanel,
+  component: AdminPage,
   head: () => ({ meta: [{ title: "Admin Panel — Galpalipi" }] }),
 });
 
@@ -161,12 +73,13 @@ const useAdminStories = () =>
       const { data, error } = await supabase
         .from("stories")
         .select(
-          "id, title, slug, status, is_featured, view_count, rating, created_at, story_type, reading_minutes, profiles:author_id(display_name, username), categories:category_id(name)",
+          "id, title, slug, status, is_featured, view_count, rating, created_at, story_type, reading_minutes, profiles:author_id(display_name, username), story_owners(profiles(display_name, username)), categories:category_id(name)",
         )
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
-      return data ?? [];
+      // Staff see the real author, including on anonymous stories
+      return (data ?? []).map((s) => ({ ...s, profiles: s.story_owners?.profiles ?? s.profiles }));
     },
   });
 
@@ -269,6 +182,7 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [storyType, setStoryType] = useState<"fiction" | "true_experience">("fiction");
+  const [language, setLanguage] = useState<StoryLanguage>("en");
   const [location, setLocation] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [chapters, setChapters] = useState<Chapter[]>([{ title: "Chapter One", content: "" }]);
@@ -283,7 +197,7 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
     setChapters((cs) => cs.map((c, idx) => (idx === i ? { ...c, ...patch } : c)));
 
   const resetForm = () => {
-    setTitle(""); setDescription(""); setCategoryId(""); setStoryType("fiction");
+    setTitle(""); setDescription(""); setCategoryId(""); setStoryType("fiction"); setLanguage("en");
     setLocation(""); setAnonymous(false);
     setChapters([{ title: "Chapter One", content: "" }]);
     setCoverUrl(null); setCoverKey(null);
@@ -294,8 +208,9 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
     if (file.size > 8 * 1024 * 1024) { toast("Image must be under 8 MB."); return; }
     setUploading(true);
     const ext = file.name.split(".").pop();
-    const path = `${profile.id}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("story-covers").upload(path, file, { upsert: true });
+    // Random name: a path containing the profile id would unmask anonymous authors
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("story-covers").upload(path, file);
     if (error) { toast.error("Upload failed: " + error.message); setUploading(false); return; }
     const { data } = supabase.storage.from("story-covers").getPublicUrl(path);
     setCoverUrl(data.publicUrl);
@@ -322,7 +237,8 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
       author_id: profile.id,
       category_id: categoryId || null,
       story_type: storyType,
-      status,
+      language,
+      status: "draft",
       location: location.trim() || null,
       is_anonymous: anonymous,
       is_series: chapters.length > 1,
@@ -342,6 +258,12 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
       })),
     );
     if (chErr) { toast.error(chErr.message); setSaving(null); return; }
+
+    // Publish last, so readers and follower notifications never hit a story without chapters
+    if (status === "published") {
+      const { error: pubErr } = await supabase.from("stories").update({ status }).eq("id", newId);
+      if (pubErr) { toast.error("Saved as draft, but publishing failed: " + pubErr.message); setSaving(null); return; }
+    }
 
     setSaving(null);
     void qc.invalidateQueries({ queryKey: ["admin-stories"] });
@@ -439,6 +361,8 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
         </div>
       </div>
 
+      <StoryLanguageSelect value={language} onChange={setLanguage} />
+
       {/* Location + anonymous */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -511,23 +435,66 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
   );
 }
 
+/* ─── Access gate ────────────────────────────────────────────────────── */
+
+// This only decides what to show. The database enforces staff access itself.
+function AdminPage() {
+  const { user, loading } = useAuth();
+  const { data: isStaff, isLoading, isError } = useQuery({
+    queryKey: ["is-staff", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .in("role", ["admin", "moderator"]);
+      if (error) throw error;
+      return data.length > 0;
+    },
+  });
+
+  if (loading || isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="size-6 animate-spin text-accent" />
+      </div>
+    );
+  }
+  if (isStaff) return <AdminPanel />;
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+      <Lock className="size-8 text-accent" />
+      <h1 className="font-display text-xl font-bold">Staff only</h1>
+      <p className="text-sm text-muted-foreground">
+        {isError
+          ? "We couldn't check your access. Please try again."
+          : user
+            ? "Your account doesn't have admin access."
+            : "Sign in with a staff account to continue."}
+      </p>
+      <Button variant="hero" asChild>
+        {user ? (
+          <Link to="/">Back to site</Link>
+        ) : (
+          <Link to="/auth" search={{ mode: "signin" }}>Sign in</Link>
+        )}
+      </Button>
+    </div>
+  );
+}
+
 /* ─── Main component ─────────────────────────────────────────────────── */
 
 type Tab = "overview" | "stories" | "users" | "comments" | "publish";
 
 function AdminPanel() {
-  const [pinVerified, setPinVerified] = useState(
-    () => typeof window !== "undefined" && sessionStorage.getItem("gloom_admin_ok") === "1",
-  );
   const [tab, setTab] = useState<Tab>("overview");
   const [resetTarget, setResetTarget] = useState<{ username: string; email: string } | null>(null);
   const [resetEmail, setResetEmail] = useState("");
   const [sendingReset, setSendingReset] = useState(false);
   const qc = useQueryClient();
-
-  if (!pinVerified) {
-    return <AdminPinGate onVerified={() => setPinVerified(true)} />;
-  }
 
   const { data: stats } = useAdminStats();
   const { data: allStories = [], isLoading: storiesLoading } = useAdminStories();
@@ -572,8 +539,10 @@ function AdminPanel() {
 
   /* ── User actions ── */
   const toggleVerify = async (id: string, current: boolean) => {
-    const { error } = await supabase.from("profiles").update({ is_verified_writer: !current }).eq("id", id);
+    const { data, error } = await supabase
+      .from("profiles").update({ is_verified_writer: !current }).eq("id", id).select("is_verified_writer");
     if (error) { toast.error(error.message); return; }
+    if (data[0]?.is_verified_writer !== !current) { toast.error("Only admins can change verification."); return; }
     toast.success(current ? "Writer verification removed." : "Writer verified!");
     void qc.invalidateQueries({ queryKey: ["admin-users"] });
   };

@@ -112,13 +112,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             "@type": "WebSite",
             name: "Galpalipi",
             alternateName: "গল্পলিপি",
-            url: "https://galpalipi.com",
+            url: "https://galpalipi.bloomstack.in",
             description: "Read terrifying fiction, true paranormal encounters and forgotten Indian legends — or publish the story that still keeps you awake.",
             potentialAction: {
               "@type": "SearchAction",
               target: {
                 "@type": "EntryPoint",
-                urlTemplate: "https://galpalipi.com/discover?q={search_term_string}",
+                urlTemplate: "https://galpalipi.bloomstack.in/discover?q={search_term_string}",
               },
               "query-input": "required name=search_term_string",
             },
@@ -127,10 +127,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             "@context": "https://schema.org",
             "@type": "Organization",
             name: "Galpalipi",
-            url: "https://galpalipi.com",
+            url: "https://galpalipi.bloomstack.in",
             logo: {
               "@type": "ImageObject",
-              url: "https://galpalipi.com/favicon.png",
+              url: "https://galpalipi.bloomstack.in/favicon.png",
               width: 512,
               height: 512,
             },
