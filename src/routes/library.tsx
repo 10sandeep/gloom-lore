@@ -11,12 +11,13 @@ import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { NOINDEX } from "@/lib/seo";
 import { coverFor } from "@/lib/covers";
 
 export const Route = createFileRoute("/library")({
   component: LibraryPage,
   head: () => ({
-    meta: [
+    meta: [ NOINDEX,
       { title: "Your Library — Saved Horror Stories | Galpalipi" },
       {
         name: "description",

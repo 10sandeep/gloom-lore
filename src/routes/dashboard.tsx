@@ -7,12 +7,13 @@ import { compactNumber, timeAgo } from "@/lib/format";
 import { coverFor } from "@/lib/covers";
 import { Atmosphere, SectionHeader } from "@/components/atmosphere";
 import { Button } from "@/components/ui/button";
+import { NOINDEX } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
   head: () => ({
-    meta: [
+    meta: [ NOINDEX,
       { title: "Writer Dashboard — Galpalipi" },
       {
         name: "description",

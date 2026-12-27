@@ -1,57 +1,75 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { followCountsQuery, profileByUsernameQuery } from "@/lib/data";
-import type { StoryRow } from "@/lib/data";
+import { authorStoriesQuery, followCountsQuery, profileByUsernameQuery } from "@/lib/data";
 import { StoryCard } from "@/components/story-card";
-import { FollowButton } from "@/components/follow-button";
+import { ANONYMOUS_PROFILE_ID, FollowButton } from "@/components/follow-button";
 import { EmptyState } from "@/components/empty-state";
 import { compactNumber } from "@/lib/format";
+import { absoluteUrl, excerpt, jsonLd, NOINDEX, pageSeo } from "@/lib/seo";
+import { isServer, loadSafely, setStatus } from "@/lib/ssr";
 
 export const Route = createFileRoute("/u/$username")({
   component: ProfilePage,
-  head: ({ params }) => ({
-    meta: [
-      { title: `@${params.username} — Galpalipi` },
-      { name: "description", content: `Stories and series published by @${params.username} on Galpalipi.` },
-      { property: "og:title", content: `@${params.username} — Galpalipi` },
-      { property: "og:description", content: `Horror stories by @${params.username}.` },
-      { property: "og:type", content: "profile" },
-      { property: "og:url", content: `/u/${params.username}` },
-    ],
-    links: [{ rel: "canonical", href: `/u/${params.username}` }],
-  }),
+  loader: async ({ context: { queryClient }, params }) => {
+    const profile = await loadSafely(() =>
+      queryClient.ensureQueryData(profileByUsernameQuery(params.username)),
+    );
+    if (profile === null) setStatus(404);
+    if (!profile) return null;
+    const { id, display_name, bio } = profile;
+    if (!isServer) return { id, display_name, bio, hasStories: true };
+    const loaded = await loadSafely(() =>
+      Promise.all([
+        queryClient.ensureQueryData(authorStoriesQuery(id)),
+        queryClient.ensureQueryData(followCountsQuery(id)),
+      ]),
+    );
+    return { id, display_name, bio, hasStories: !!loaded?.[0].length };
+  },
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return { meta: [{ title: "Writer — Galpalipi" }, NOINDEX] };
+    const { id, display_name: name, bio, hasStories } = loaderData;
+    const path = `/u/${params.username}`;
+    return {
+      ...pageSeo({
+        title: `${name} — Stories & Blogs | Galpalipi`,
+        description: excerpt(`Read stories and blogs by ${name} on Galpalipi. ${bio ?? ""}`),
+        path,
+        type: "profile",
+        noindex: !hasStories || id === ANONYMOUS_PROFILE_ID,
+      }),
+      scripts: [
+        jsonLd({
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          mainEntity: {
+            "@type": "Person",
+            name,
+            alternateName: params.username,
+            description: bio ?? undefined,
+            url: absoluteUrl(path),
+          },
+        }),
+      ],
+    };
+  },
 });
 
 function ProfilePage() {
   const { username } = useParams({ from: "/u/$username" });
 
   /* ── Target profile ── */
-  const { data: profile } = useQuery(profileByUsernameQuery(username));
+  const { data: profile, isLoading } = useQuery(profileByUsernameQuery(username));
 
   /* ── Stories ── */
-  const { data: stories = [] } = useQuery({
-    queryKey: ["author-stories", profile?.id],
-    enabled: !!profile?.id,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("stories")
-        .select(
-          "id, slug, title, description, cover_key, status, story_type, location, reading_minutes, view_count, rating, is_featured, is_series, is_verified, is_anonymous, published_at, created_at, author_id, category_id, profiles:author_id ( id, username, display_name, avatar_url, is_verified_writer ), categories:category_id ( slug, name )",
-        )
-        .eq("author_id", profile!.id)
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-      return (data ?? []) as unknown as StoryRow[];
-    },
-  });
+  const { data: stories = [] } = useQuery(authorStoriesQuery(profile?.id));
 
   /* ── Follow counts ── */
   const { data: counts } = useQuery(followCountsQuery(profile?.id ?? ""));
 
   if (!profile) {
-    return <div className="mx-auto max-w-lg px-4 pt-40 pb-24 text-center text-faint">Loading…</div>;
+    return <div className="mx-auto max-w-lg px-4 pt-40 pb-24 text-center text-faint">{isLoading ? "Loading…" : "We couldn't find this writer."}</div>;
   }
 
   const reads = stories.reduce((n, s) => n + s.view_count, 0);

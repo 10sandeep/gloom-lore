@@ -6,9 +6,17 @@ import { StoryCard, StoryCardSkeleton } from "@/components/story-card";
 import { SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { absoluteUrl } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 export const Route = createFileRoute("/blogs")({
   component: BlogsPage,
+  loader: ({ context: { queryClient } }) =>
+    loadOnServer(() =>
+      Promise.all([
+        queryClient.ensureQueryData(storiesQuery({ type: "blog", sort: "newest" }, 48)),
+      ]),
+    ),
   head: () => ({
     meta: [
       { title: "Blogs — Real Experiences | Galpalipi" },
@@ -19,9 +27,9 @@ export const Route = createFileRoute("/blogs")({
       { property: "og:title", content: "Blogs — Galpalipi" },
       { property: "og:description", content: "Real experiences, in people's own words." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/blogs" },
+      { property: "og:url", content: absoluteUrl("/blogs") },
     ],
-    links: [{ rel: "canonical", href: "/blogs" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/blogs") }],
   }),
 });
 

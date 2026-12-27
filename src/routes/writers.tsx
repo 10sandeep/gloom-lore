@@ -5,9 +5,17 @@ import { writersQuery, followCountsQuery } from "@/lib/data";
 import { compactNumber } from "@/lib/format";
 import { SectionHeader } from "@/components/atmosphere";
 import { useT } from "@/hooks/use-language";
+import { absoluteUrl } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 export const Route = createFileRoute("/writers")({
   component: Writers,
+  loader: ({ context: { queryClient } }) =>
+    loadOnServer(() =>
+      Promise.all([
+        queryClient.ensureQueryData(writersQuery()),
+      ]),
+    ),
   head: () => ({
     meta: [
       { title: "Horror Writers — Galpalipi" },
@@ -15,9 +23,9 @@ export const Route = createFileRoute("/writers")({
       { property: "og:title", content: "Voices From The Dark — Galpalipi Writers" },
       { property: "og:description", content: "Trending, most-read and rising horror writers." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/writers" },
+      { property: "og:url", content: absoluteUrl("/writers") },
     ],
-    links: [{ rel: "canonical", href: "/writers" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/writers") }],
   }),
 });
 

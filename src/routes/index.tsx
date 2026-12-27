@@ -15,9 +15,21 @@ import { ContinueReading } from "@/components/home/continue-reading";
 import { coverFor } from "@/lib/covers";
 import bannerImg from "@/assets/banner.png";
 import { compactNumber } from "@/lib/format";
+import { absoluteUrl } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 export const Route = createFileRoute("/")({
   component: Home,
+  loader: ({ context: { queryClient } }) =>
+    loadOnServer(() =>
+      Promise.all([
+        queryClient.ensureQueryData(storiesQuery({ language: "all", sort: "trending" }, 10)),
+        queryClient.ensureQueryData(storiesQuery({ language: "all", sort: "newest" }, 8)),
+        queryClient.ensureQueryData(storiesQuery({ language: "all", type: "true_experience" }, 3)),
+        queryClient.ensureQueryData(categoriesQuery()),
+        queryClient.ensureQueryData(writersQuery()),
+      ]),
+    ),
   head: () => ({
     meta: [
       { title: "Galpalipi — Horror Stories That Follow You After Dark" },
@@ -32,9 +44,9 @@ export const Route = createFileRoute("/")({
         content: "Horror fiction, true encounters and forgotten legends — read and publish.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: absoluteUrl("/") },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
   }),
 });
 

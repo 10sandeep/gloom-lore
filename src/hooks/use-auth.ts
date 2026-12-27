@@ -28,7 +28,11 @@ export function useAuthState(): AuthCtx {
       setLoading(false);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      // If Supabase sends a reset link to another page, still ask for the new password
+      if (event === "PASSWORD_RECOVERY" && window.location.pathname !== "/reset-password") {
+        window.location.replace("/reset-password");
+      }
       setSession(s);
       setUser(s?.user ?? null);
       setLoading(false);

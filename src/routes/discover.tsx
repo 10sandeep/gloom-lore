@@ -6,6 +6,8 @@ import { StoryListCard, StoryListCardSkeleton } from "@/components/story-card";
 import { SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/utils";
+import { pageSeo } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 type Search = {
   category?: string | undefined;
@@ -22,22 +24,36 @@ export const Route = createFileRoute("/discover")({
     type: (s['type'] as Search["type"]) ?? "all",
     length: (s['length'] as Search["length"]) ?? "all",
   }),
-  head: () => ({
-    meta: [
-      { title: "Discover Horror Stories — Galpalipi" },
-      {
-        name: "description",
-        content: "Filter horror fiction and true encounters by category, length, language and rating.",
-      },
-      { property: "og:title", content: "Discover Horror Stories — Galpalipi" },
-      { property: "og:description", content: "Browse trending, newest and highest-rated horror." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "/discover" },
-    ],
-    links: [{ rel: "canonical", href: "/discover" }],
-  }),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context: { queryClient }, deps }) => {
+    let empty = false;
+    await loadOnServer(async () => {
+      const [stories] = await Promise.all([
+        // "all" is the language every visitor starts with
+        queryClient.ensureQueryData(storiesQuery({ ...deps, language: "all" }, 48)),
+        queryClient.ensureQueryData(categoriesQuery()),
+      ]);
+      empty = stories.length === 0;
+    });
+    return { empty };
+  },
+  head: ({ match, loaderData }) => {
+    const { category } = match.search;
+    const name = category
+      ?.split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+    return pageSeo({
+      title: name ? `${name} — Read Free Stories | Galpalipi` : "Discover Horror Stories — Galpalipi",
+      description: name
+        ? `Read free ${name} stories by Indian writers on Galpalipi — trending, newest and highest rated.`
+        : "Filter horror fiction and true encounters by category, length, language and rating.",
+      // Sort and length only reorder a list, so they share its address
+      path: category ? `/discover?category=${encodeURIComponent(category)}` : "/discover",
+      noindex: loaderData?.empty ?? false,
+    });
+  },
 });
-
 
 function Chip({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
   return (

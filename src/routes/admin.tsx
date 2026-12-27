@@ -45,11 +45,12 @@ import {
 import { compactNumber, timeAgo } from "@/lib/format";
 
 import { cn } from "@/lib/utils";
+import { NOINDEX } from "@/lib/seo";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
-  head: () => ({ meta: [{ title: "Admin Panel — Galpalipi" }] }),
+  head: () => ({ meta: [ NOINDEX,{ title: "Admin Panel — Galpalipi" }] }),
 });
 
 /* ─── Data queries ──────────────────────────────────────────────────── */

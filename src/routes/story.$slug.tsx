@@ -34,7 +34,7 @@ import {
   reactionsQuery,
   recordView,
   saveProgress,
-  storiesQuery,
+  relatedStoriesQuery,
   storyQuery,
 } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,6 +46,8 @@ import { ANONYMOUS_PROFILE_ID, FollowButton } from "@/components/follow-button";
 import { StoryCard } from "@/components/story-card";
 import { SectionHeader } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
+import { absoluteUrl, excerpt, jsonLd, NOINDEX, pageSeo, SITE_URL } from "@/lib/seo";
+import { isServer, loadSafely, setStatus } from "@/lib/ssr";
 
 function timeAgo(dateStr: string) {
   const m = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
@@ -246,17 +248,80 @@ function CommentsSection({
 
 export const Route = createFileRoute("/story/$slug")({
   component: StoryPage,
-  head: ({ params }) => ({
-    meta: [
-      { title: `${params.slug.replace(/-/g, " ")} — Galpalipi` },
-      { name: "description", content: "A horror story on Galpalipi." },
-      { property: "og:type", content: "article" },
-      { property: "og:url", content: `/story/${params.slug}` },
-      { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — Galpalipi` },
-      { property: "og:description", content: "A horror story on Galpalipi." },
-    ],
-    links: [{ rel: "canonical", href: `/story/${params.slug}` }],
-  }),
+  loader: async ({ context: { queryClient }, params }) => {
+    const story = await loadSafely(() => queryClient.ensureQueryData(storyQuery(params.slug)));
+    if (!story) {
+      if (isServer && story === null) {
+        setStatus(404);
+        // It may be the reader's own draft, so let the browser look again while signed in
+        queryClient.removeQueries({ queryKey: storyQuery(params.slug).queryKey });
+      }
+      return null;
+    }
+    // In the browser the page shows these as they arrive
+    if (!isServer) return { story, opening: "" };
+    const loaded = await loadSafely(() =>
+      Promise.all([
+        queryClient.ensureQueryData(chaptersQuery(story.id)),
+        queryClient.ensureQueryData(relatedStoriesQuery(story)),
+        story.profiles && queryClient.ensureQueryData(followCountsQuery(story.profiles.id)),
+      ]),
+    );
+    return { story, opening: excerpt(loaded?.[0][0]?.content ?? "") };
+  },
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return { meta: [{ title: "Story — Galpalipi" }, NOINDEX] };
+    const { story, opening } = loaderData;
+    const path = `/story/${params.slug}`;
+    const author = story.profiles?.display_name ?? "Anonymous";
+    const kind = { blog: "Blog", true_experience: "True Horror Story" }[story.story_type] ?? "Horror Story";
+    const description = excerpt(story.description || opening || `Read ${story.title} by ${author} on Galpalipi.`);
+    const image = coverFor(story.cover_key);
+    const seo = pageSeo({
+      title: `${story.title} — ${kind} by ${author} | Galpalipi`,
+      description,
+      path,
+      image,
+      type: "article",
+      noindex: story.status !== "published",
+    });
+    const section = story.story_type === "blog" ? ["Blogs", "/blogs"] : ["Stories", "/discover"];
+    return {
+      ...seo,
+      scripts: [
+        jsonLd([
+          {
+            "@context": "https://schema.org",
+            "@type": story.story_type === "blog" ? "BlogPosting" : "Article",
+            headline: story.title,
+            description,
+            image: absoluteUrl(image),
+            url: absoluteUrl(path),
+            mainEntityOfPage: absoluteUrl(path),
+            inLanguage: story.language,
+            datePublished: story.published_at ?? undefined,
+            genre: story.categories?.name,
+            author: {
+              "@type": "Person",
+              name: author,
+              url: story.profiles ? absoluteUrl(`/u/${story.profiles.username}`) : undefined,
+            },
+            publisher: { "@type": "Organization", name: "Galpalipi", url: SITE_URL },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [["Home", "/"], section, [story.title, path]].map(([name, to], i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name,
+              item: absoluteUrl(to!),
+            })),
+          },
+        ]),
+      ],
+    };
+  },
 });
 
 type Mode = "overview" | "reading";
@@ -276,12 +341,7 @@ function StoryPage() {
   const { data: comments = [] } = useQuery(commentsQuery(story?.id));
   const { data: saved = false } = useQuery(isBookmarkedQuery(profile?.id, story?.id));
   const isBlog = story?.story_type === "blog";
-  const { data: related = [] } = useQuery(
-    storiesQuery(
-      isBlog ? { type: "blog", sort: "newest" } : { category: story?.categories?.slug ?? undefined },
-      5,
-    ),
-  );
+  const { data: related = [] } = useQuery(relatedStoriesQuery(story));
 
   type Theme = "default" | "sepia" | "dark";
 
@@ -563,6 +623,22 @@ function StoryPage() {
             </div>
           )}
 
+          {/* ── Opening ── the story text itself, so readers and search engines see it */}
+          {paragraphs.length > 0 && index === 0 && (
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-8">
+              <h2 className="text-lg font-semibold text-foreground">Start reading</h2>
+              <div className="relative mt-4 max-h-80 overflow-hidden">
+                <div lang={story.language} className="prose-story text-base leading-relaxed">
+                  {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-card to-transparent" />
+              </div>
+              <Button variant="outline" className="mt-4" onClick={() => readChapter(0)}>
+                Continue reading <ArrowRight />
+              </Button>
+            </div>
+          )}
+
           {/* ── Chapters grid ── */}
           {!isBlog && chapters.length > 0 && (
             <div className="space-y-3">
@@ -757,6 +833,7 @@ function StoryPage() {
 
       {/* Story body */}
       <article
+        lang={story.language}
         className={cn("prose-story mx-auto max-w-[760px] px-4 pt-6 pb-16", !serif && "font-sans")}
         style={{
           fontSize: `${fontSize}px`,

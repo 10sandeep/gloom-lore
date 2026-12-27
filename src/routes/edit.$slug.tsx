@@ -21,11 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { NOINDEX } from "@/lib/seo";
 import { Atmosphere } from "@/components/atmosphere";
 
 export const Route = createFileRoute("/edit/$slug")({
   component: EditPage,
-  head: () => ({ meta: [{ title: "Edit Story — Galpalipi" }] }),
+  head: () => ({ meta: [ NOINDEX,{ title: "Edit Story — Galpalipi" }] }),
 });
 
 type Chapter = { id?: string; title: string; content: string; chapter_number: number };

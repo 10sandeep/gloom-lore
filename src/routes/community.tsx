@@ -7,9 +7,19 @@ import { Atmosphere, SectionHeader } from "@/components/atmosphere";
 import { StoryCard } from "@/components/story-card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { absoluteUrl } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 export const Route = createFileRoute("/community")({
   component: CommunityPage,
+  loader: ({ context: { queryClient } }) =>
+    loadOnServer(() =>
+      Promise.all([
+        queryClient.ensureQueryData(recentCommentsQuery(14)),
+        queryClient.ensureQueryData(writersQuery()),
+        queryClient.ensureQueryData(storiesQuery({ sort: "trending" }, 4)),
+      ]),
+    ),
   head: () => ({
     meta: [
       { title: "Community — Readers of the Dark | Galpalipi" },
@@ -26,7 +36,7 @@ export const Route = createFileRoute("/community")({
       },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/community" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/community") }],
   }),
 });
 

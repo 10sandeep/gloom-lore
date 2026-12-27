@@ -20,6 +20,7 @@ import { Route as LibraryRouteImport } from './routes/library'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SeriesRouteImport } from './routes/series'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TrueEncountersRouteImport } from './routes/true-encounters'
 import { Route as WriteRouteImport } from './routes/write'
 import { Route as WritersRouteImport } from './routes/writers'
@@ -82,6 +83,11 @@ const SeriesRoute = SeriesRouteImport.update({
   path: '/series',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrueEncountersRoute = TrueEncountersRouteImport.update({
   id: '/true-encounters',
   path: '/true-encounters',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/series': typeof SeriesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/series': typeof SeriesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/series': typeof SeriesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/true-encounters': typeof TrueEncountersRoute
   '/write': typeof WriteRoute
   '/writers': typeof WritersRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reset-password'
     | '/series'
+    | '/sitemap.xml'
     | '/true-encounters'
     | '/write'
     | '/writers'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reset-password'
     | '/series'
+    | '/sitemap.xml'
     | '/true-encounters'
     | '/write'
     | '/writers'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reset-password'
     | '/series'
+    | '/sitemap.xml'
     | '/true-encounters'
     | '/write'
     | '/writers'
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SeriesRoute: typeof SeriesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TrueEncountersRoute: typeof TrueEncountersRoute
   WriteRoute: typeof WriteRoute
   WritersRoute: typeof WritersRoute
@@ -330,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/true-encounters': {
       id: '/true-encounters'
       path: '/true-encounters'
@@ -387,6 +407,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SeriesRoute: SeriesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TrueEncountersRoute: TrueEncountersRoute,
   WriteRoute: WriteRoute,
   WritersRoute: WritersRoute,

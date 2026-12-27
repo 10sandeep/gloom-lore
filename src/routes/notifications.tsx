@@ -8,12 +8,13 @@ import { timeAgo } from "@/lib/format";
 import { Atmosphere, SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { NOINDEX } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/notifications")({
   component: NotificationsPage,
   head: () => ({
-    meta: [
+    meta: [ NOINDEX,
       { title: "Notifications — Galpalipi" },
       {
         name: "description",

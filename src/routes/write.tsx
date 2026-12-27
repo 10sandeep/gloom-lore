@@ -336,7 +336,7 @@ function WritePage() {
           You'll need an account before the dark can hear you.
         </p>
         <Button variant="hero" size="lg" className="mt-8" asChild>
-          <Link to="/auth">Create an account</Link>
+          <Link to="/auth" search={{ mode: "signup" }}>Create an account</Link>
         </Button>
       </div>
     );

@@ -5,9 +5,17 @@ import { seriesQuery } from "@/lib/data";
 import { StoryCard, StoryCardSkeleton } from "@/components/story-card";
 import { Atmosphere, SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
+import { absoluteUrl } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 export const Route = createFileRoute("/series")({
   component: SeriesPage,
+  loader: ({ context: { queryClient } }) =>
+    loadOnServer(() =>
+      Promise.all([
+        queryClient.ensureQueryData(seriesQuery()),
+      ]),
+    ),
   head: () => ({
     meta: [
       { title: "Horror Series — Multi-Chapter Nightmares | Galpalipi" },
@@ -21,7 +29,7 @@ export const Route = createFileRoute("/series")({
       { property: "og:description", content: "Multi-chapter horror serials that unravel slowly." },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/series" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/series") }],
   }),
 });
 

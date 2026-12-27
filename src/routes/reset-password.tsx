@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Atmosphere } from "@/components/atmosphere";
+import { NOINDEX } from "@/lib/seo";
+import { MIN_PASSWORD_LENGTH, PasswordInput, PasswordMatch } from "@/components/password-input";
 
 export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
   head: () => ({
-    meta: [{ title: "Set New Password — Galpalipi" }],
+    meta: [ NOINDEX,{ title: "Set New Password — Galpalipi" }],
   }),
 });
 
@@ -22,8 +24,6 @@ function ResetPasswordPage() {
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [showPw, setShowPw] = useState(false);
-  const [showCf, setShowCf] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -49,7 +49,10 @@ function ResetPasswordPage() {
 
   const updatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) { toast.error("Password must be at least 6 characters."); return; }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      toast.error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
     if (password !== confirm) { toast.error("Passwords don't match."); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
@@ -76,10 +79,10 @@ function ResetPasswordPage() {
         <div className="relative max-w-sm w-full text-center">
           <h1 className="font-display text-3xl leading-none">Link expired or invalid.</h1>
           <p className="mt-4 text-sm text-muted-foreground">
-            This reset link has expired or was already used. Request a new one from the sign-in page.
+            This reset link has expired or was already used. Request a new one below.
           </p>
-          <Button variant="hero" size="lg" className="mt-8" onClick={() => void navigate({ to: "/" })}>
-            Back to sign in
+          <Button variant="hero" size="lg" className="mt-8" onClick={() => void navigate({ to: "/auth", search: { mode: "forgot" } })}>
+            Send a new link
           </Button>
         </div>
       </div>
@@ -119,60 +122,30 @@ function ResetPasswordPage() {
           </div>
         </div>
 
-        <form onSubmit={updatePassword} className="space-y-3">
-          {/* New password */}
-          <div className="relative">
-            <input
-              type={showPw ? "text" : "password"}
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="New password (min 6 chars)"
-              className="h-11 w-full rounded-md border border-border bg-card px-4 pr-10 text-sm outline-none placeholder:text-faint focus:border-accent/50"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-foreground"
-            >
-              {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </button>
-          </div>
-
-          {/* Confirm password */}
-          <div className="relative">
-            <input
-              type={showCf ? "text" : "password"}
-              required
-              minLength={6}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              placeholder="Confirm new password"
-              className="h-11 w-full rounded-md border border-border bg-card px-4 pr-10 text-sm outline-none placeholder:text-faint focus:border-accent/50"
-            />
-            <button
-              type="button"
-              onClick={() => setShowCf((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-foreground"
-            >
-              {showCf ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </button>
-          </div>
-
-          {/* Match indicator */}
-          {confirm.length > 0 && (
-            <p className={`text-xs ${password === confirm ? "text-green-600" : "text-destructive"}`}>
-              {password === confirm ? "✓ Passwords match" : "✗ Passwords don't match"}
-            </p>
-          )}
+        <form onSubmit={updatePassword} className="space-y-4">
+          <PasswordInput
+            id="new-password"
+            label={`New password (at least ${MIN_PASSWORD_LENGTH} characters)`}
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            minLength={MIN_PASSWORD_LENGTH}
+          />
+          <PasswordInput
+            id="confirm-password"
+            label="Confirm new password"
+            value={confirm}
+            onChange={setConfirm}
+            autoComplete="new-password"
+          />
+          <PasswordMatch password={password} confirm={confirm} />
 
           <Button
             variant="hero"
             size="lg"
             className="w-full"
             type="submit"
-            disabled={busy || password !== confirm || password.length < 6}
+            disabled={busy || password !== confirm || password.length < MIN_PASSWORD_LENGTH}
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
             Update Password
@@ -182,7 +155,7 @@ function ResetPasswordPage() {
         <p className="mt-6 text-center text-xs text-faint">
           Remember your password?{" "}
           <button
-            onClick={() => void navigate({ to: "/" })}
+            onClick={() => void navigate({ to: "/auth", search: { mode: "signin" } })}
             className="text-accent underline-offset-2 hover:underline"
           >
             Sign in

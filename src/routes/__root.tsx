@@ -11,6 +11,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import platformCover from "@/assets/hero-platform.jpg";
+import { absoluteUrl } from "@/lib/seo";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -89,6 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Galpalipi" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: absoluteUrl(platformCover) },
       { name: "theme-color", content: "#F5F2EC" },
     ],
     links: [
@@ -114,14 +117,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             alternateName: "গল্পলিপি",
             url: "https://galpalipi.bloomstack.in",
             description: "Read terrifying fiction, true paranormal encounters and forgotten Indian legends — or publish the story that still keeps you awake.",
-            potentialAction: {
-              "@type": "SearchAction",
-              target: {
-                "@type": "EntryPoint",
-                urlTemplate: "https://galpalipi.bloomstack.in/discover?q={search_term_string}",
-              },
-              "query-input": "required name=search_term_string",
-            },
           },
           {
             "@context": "https://schema.org",

@@ -44,12 +44,21 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Pages set this header through setStatus() in src/lib/ssr.ts
+function applyPageStatus(response: Response): Response {
+  const status = Number(response.headers.get("x-page-status"));
+  if (!status) return response;
+  const headers = new Headers(response.headers);
+  headers.delete("x-page-status");
+  return new Response(response.body, { status, headers });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return applyPageStatus(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

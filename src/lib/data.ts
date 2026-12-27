@@ -12,6 +12,7 @@ export type StoryRow = {
   cover_key: string | null;
   status: string;
   story_type: string;
+  language: string;
   location: string | null;
   reading_minutes: number;
   view_count: number;
@@ -37,7 +38,7 @@ export type StoryRow = {
 
 // reaction_counts is now a denormalized JSONB column — no separate aggregation query.
 const STORY_SELECT = `
-  id, slug, title, description, cover_key, status, story_type, location,
+  id, slug, title, description, cover_key, status, story_type, language, location,
   reading_minutes, view_count, rating, reaction_counts, is_featured, is_series,
   is_verified, is_anonymous, published_at, created_at, author_id, category_id,
   profiles:author_id ( id, username, display_name, avatar_url, is_verified_writer ),
@@ -46,7 +47,7 @@ const STORY_SELECT = `
 
 // Same shape but with inner join for category filtering (single round-trip)
 const STORY_SELECT_CAT_INNER = `
-  id, slug, title, description, cover_key, status, story_type, location,
+  id, slug, title, description, cover_key, status, story_type, language, location,
   reading_minutes, view_count, rating, reaction_counts, is_featured, is_series,
   is_verified, is_anonymous, published_at, created_at, author_id, category_id,
   profiles:author_id ( id, username, display_name, avatar_url, is_verified_writer ),
@@ -149,6 +150,16 @@ export const storyQuery = (slug: string) =>
     },
   });
 
+/* ─── Related stories ───────────────────────────────────────── */
+
+export const relatedStoriesQuery = (story?: StoryRow | null) =>
+  storiesQuery(
+    story?.story_type === "blog"
+      ? { type: "blog", sort: "newest" }
+      : { category: story?.categories?.slug ?? undefined },
+    5,
+  );
+
 /* ─── Chapters ──────────────────────────────────────────────── */
 
 export const chaptersQuery = (storyId?: string) =>
@@ -198,6 +209,24 @@ export const profileByUsernameQuery = (username: string) =>
         .maybeSingle();
       if (error) throw error;
       return data;
+    },
+  });
+
+/* ─── A writer's published stories ──────────────────────────── */
+
+export const authorStoriesQuery = (profileId?: string) =>
+  queryOptions({
+    queryKey: ["author-stories", profileId],
+    enabled: !!profileId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("stories")
+        .select(STORY_SELECT)
+        .eq("author_id", profileId!)
+        .eq("status", "published")
+        .order("published_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as StoryRow[];
     },
   });
 

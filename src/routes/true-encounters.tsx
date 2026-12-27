@@ -4,9 +4,17 @@ import { storiesQuery } from "@/lib/data";
 import { EncounterCard } from "@/components/home/encounter-card";
 import { SectionHeader } from "@/components/atmosphere";
 import { EmptyState } from "@/components/empty-state";
+import { absoluteUrl } from "@/lib/seo";
+import { loadOnServer } from "@/lib/ssr";
 
 export const Route = createFileRoute("/true-encounters")({
   component: TrueEncounters,
+  loader: ({ context: { queryClient } }) =>
+    loadOnServer(() =>
+      Promise.all([
+        queryClient.ensureQueryData(storiesQuery({ type: "true_experience" }, 36)),
+      ]),
+    ),
   head: () => ({
     meta: [
       { title: "True Paranormal Encounters — Galpalipi" },
@@ -17,9 +25,9 @@ export const Route = createFileRoute("/true-encounters")({
       { property: "og:title", content: "True Paranormal Encounters — Galpalipi" },
       { property: "og:description", content: "They swear it really happened." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/true-encounters" },
+      { property: "og:url", content: absoluteUrl("/true-encounters") },
     ],
-    links: [{ rel: "canonical", href: "/true-encounters" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/true-encounters") }],
   }),
 });
 
