@@ -55,7 +55,7 @@ export function StoryCard({
       {/* ── Top badges ── */}
       <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4">
         <span className="rounded-full bg-black/55 px-3 py-1 text-[9px] font-bold tracking-[0.22em] uppercase text-white/80 backdrop-blur-md">
-          {story.categories?.name ?? "Horror"}
+          {story.story_type === "blog" ? "Blog" : (story.categories?.name ?? "Horror")}
           {story.story_type === "true_experience" && (
             <span className="ml-1.5 text-accent">· True</span>
           )}

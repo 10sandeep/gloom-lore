@@ -20,6 +20,12 @@
   </url>
 
   <url>
+    <loc>https://galpalipi.bloomstack.in/blogs</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://galpalipi.bloomstack.in/series</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

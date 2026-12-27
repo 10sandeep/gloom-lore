@@ -845,7 +845,7 @@ export type Database = {
         | "published"
         | "rejected"
         | "archived"
-      story_type: "fiction" | "true_experience"
+      story_type: "fiction" | "true_experience" | "blog"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -989,7 +989,7 @@ export const Constants = {
         "rejected",
         "archived",
       ],
-      story_type: ["fiction", "true_experience"],
+      story_type: ["fiction", "true_experience", "blog"],
     },
   },
 } as const

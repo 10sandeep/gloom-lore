@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import {
   chaptersQuery,
   commentsQuery,
+  followCountsQuery,
   isBookmarkedQuery,
   reactionsQuery,
   recordView,
@@ -41,6 +42,7 @@ import { useProfile } from "@/hooks/use-auth";
 import { coverFor } from "@/lib/covers";
 import { compactNumber, REACTIONS } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { ANONYMOUS_PROFILE_ID, FollowButton } from "@/components/follow-button";
 import { StoryCard } from "@/components/story-card";
 import { SectionHeader } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
@@ -266,11 +268,19 @@ function StoryPage() {
 
   const { data: story, isLoading } = useQuery(storyQuery(slug));
   const { data: chapters = [] } = useQuery(chaptersQuery(story?.id));
+  const isAnonymous = story?.profiles?.id === ANONYMOUS_PROFILE_ID;
+  const { data: followCounts } = useQuery(
+    followCountsQuery(isAnonymous ? "" : (story?.profiles?.id ?? "")),
+  );
   const { data: reactionCounts = {} } = useQuery(reactionsQuery(story?.id));
   const { data: comments = [] } = useQuery(commentsQuery(story?.id));
   const { data: saved = false } = useQuery(isBookmarkedQuery(profile?.id, story?.id));
+  const isBlog = story?.story_type === "blog";
   const { data: related = [] } = useQuery(
-    storiesQuery({ category: story?.categories?.slug ?? undefined }, 4),
+    storiesQuery(
+      isBlog ? { type: "blog", sort: "newest" } : { category: story?.categories?.slug ?? undefined },
+      5,
+    ),
   );
 
   type Theme = "default" | "sepia" | "dark";
@@ -440,7 +450,7 @@ function StoryPage() {
                     </span>
                   )}
                   <span className="rounded-full border border-border bg-background px-3 py-1 text-[11px] tracking-wide text-muted-foreground">
-                    {story.story_type === "true_experience" ? "True Encounter" : "Fiction"}
+                    {isBlog ? "Blog" : story.story_type === "true_experience" ? "True Encounter" : "Fiction"}
                   </span>
                   {story.is_series && (
                     <span className="rounded-full border border-border bg-background px-3 py-1 text-[11px] tracking-wide text-muted-foreground">
@@ -464,7 +474,7 @@ function StoryPage() {
                     <p className="font-display text-lg font-semibold">{compactNumber(story.view_count)}+</p>
                     <p className="text-[11px] text-muted-foreground">Readers</p>
                   </div>
-                  {chapters.length > 0 && (
+                  {!isBlog && chapters.length > 0 && (
                     <div>
                       <p className="font-display text-lg font-semibold">{chapters.length}</p>
                       <p className="text-[11px] text-muted-foreground">Chapters</p>
@@ -536,20 +546,25 @@ function StoryPage() {
                         <BadgeCheck className="size-4 text-gold" />
                       )}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {compactNumber(Math.round(story.view_count * 0.3))} followers
-                    </p>
+                    {followCounts && (
+                      <p className="text-xs text-muted-foreground">
+                        {compactNumber(followCounts.followers)}{" "}
+                        {followCounts.followers === 1 ? "follower" : "followers"}
+                      </p>
+                    )}
                   </div>
                 </Link>
-                <Button variant="outline" size="sm" className="shrink-0">
-                  Follow
-                </Button>
+                <FollowButton
+                  profileId={story.profiles.id}
+                  username={story.profiles.username}
+                  size="sm"
+                />
               </div>
             </div>
           )}
 
           {/* ── Chapters grid ── */}
-          {chapters.length > 0 && (
+          {!isBlog && chapters.length > 0 && (
             <div className="space-y-3">
               <h2 className="px-1 text-lg font-semibold text-foreground">Chapters</h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -641,7 +656,10 @@ function StoryPage() {
           {/* ── Related stories ── */}
           {related.filter((r) => r.id !== story.id).length > 0 && (
             <div className="space-y-4 pt-4">
-              <SectionHeader eyebrow="More like this" title="You might also fear." />
+              <SectionHeader
+                eyebrow={isBlog ? "More blogs" : "More like this"}
+                title={isBlog ? "Read another experience." : "You might also fear."}
+              />
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {related
                   .filter((r) => r.id !== story.id)
@@ -673,7 +691,7 @@ function StoryPage() {
           onClick={() => { setMode("overview"); window.scrollTo({ top: 0 }); }}
           className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" /> All chapters
+          <ArrowLeft className="size-3.5" /> {isBlog ? "Back" : "All chapters"}
         </button>
         <div className="glass flex items-center gap-1 rounded-full px-2 py-1">
           <Button variant="ghost" size="icon" aria-label="Smaller" onClick={() => setFontSize((f) => Math.max(16, f - 1))}>
@@ -720,9 +738,9 @@ function StoryPage() {
           color: theme === "dark" ? "oklch(0.85 0.006 85)" : theme === "sepia" ? "oklch(0.22 0.018 60)" : undefined,
         }}
       >
-        <p className="eyebrow text-[10px]">{story.title}</p>
+        <p className="eyebrow text-[10px]">{isBlog ? "Blog" : story.title}</p>
         <h2 className="mt-2 font-display text-2xl font-bold leading-tight">
-          {chapter?.title || `Chapter ${chapter?.chapter_number ?? 1}`}
+          {isBlog ? story.title : chapter?.title || `Chapter ${chapter?.chapter_number ?? 1}`}
         </h2>
         {chapter && (
           <div className="mt-2 flex items-center gap-4 text-[11px] text-faint">
@@ -752,7 +770,7 @@ function StoryPage() {
       >
         {paragraphs.length > 0
           ? paragraphs.map((p, i) => <p key={i}>{p}</p>)
-          : <p className="italic text-muted-foreground">This chapter has no content yet.</p>
+          : <p className="italic text-muted-foreground">{isBlog ? "This blog" : "This chapter"} has no content yet.</p>
         }
       </article>
       </div>{/* end reading zone */}
@@ -815,7 +833,7 @@ function StoryPage() {
           onReply={handleReply}
           likedComments={likedComments}
           onToggleLike={toggleCommentLike}
-          placeholder="Say something to the dark…"
+          placeholder={isBlog ? "Write a comment…" : "Say something to the dark…"}
         />
       </section>
 
@@ -825,7 +843,7 @@ function StoryPage() {
           variant="outline"
           onClick={() => { setMode("overview"); window.scrollTo({ top: 0 }); }}
         >
-          <ArrowLeft /> Back to story overview
+          <ArrowLeft /> {isBlog ? "Back to blog overview" : "Back to story overview"}
         </Button>
       </div>
     </div>

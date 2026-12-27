@@ -31,6 +31,7 @@ export function Navbar() {
     { to: "/", label: t.nav.home },
     { to: "/discover", label: t.nav.discover },
     { to: "/true-encounters", label: t.nav.trueEncounters },
+    { to: "/blogs", label: t.nav.blogs },
     { to: "/series", label: t.nav.series },
     { to: "/writers", label: t.nav.writers },
     { to: "/community", label: t.nav.community },
@@ -67,16 +68,16 @@ export function Navbar() {
           >
             <Link to="/" className="inline-flex shrink-0 items-center gap-0">
               <img src={galpalipiLogo} alt="Galpalipi" className="block h-9 w-auto shrink-0 translate-y-1" />
-              <span className="-ml-2 hidden font-display text-xl font-bold tracking-[0.04em] lowercase text-accent sm:inline">Galpalipi</span>
+              <span className="-ml-2 hidden font-display text-xl font-bold tracking-[0.04em] lowercase text-accent sm:inline lg:hidden xl:inline">Galpalipi</span>
             </Link>
 
-            <div className="hidden items-center gap-7 lg:flex">
+            <div className="hidden items-center gap-4 lg:flex xl:gap-7">
               {LINKS.map((l) => (
                 <Link
                   key={l.to}
                   to={l.to}
                   className={cn(
-                    "haunt-hover relative text-[15px] font-medium tracking-wide transition-colors duration-300",
+                    "haunt-hover relative whitespace-nowrap text-[13px] xl:text-[15px] font-medium tracking-wide transition-colors duration-300",
                     scrolled
                       ? "text-muted-foreground hover:text-foreground"
                       : "text-white/75 hover:text-white",

@@ -78,6 +78,7 @@ function Discover() {
     ["all", t.discover.everything],
     ["true_experience", t.discover.trueStories],
     ["fiction", t.discover.fiction],
+    ["blog", t.nav.blogs],
   ];
   const LENGTHS: [string, string][] = [
     ["all", t.discover.anyLength],

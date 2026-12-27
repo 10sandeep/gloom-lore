@@ -11,6 +11,7 @@ export function Footer() {
       links: [
         { label: t.footer.categories, to: "/discover" },
         { label: t.footer.trueEncounters, to: "/true-encounters" },
+        { label: t.nav.blogs, to: "/blogs" },
         { label: t.footer.writers, to: "/writers" },
         { label: t.footer.community, to: "/community" },
       ],

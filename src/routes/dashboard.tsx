@@ -107,9 +107,14 @@ function DashboardPage() {
               </span>
             )}
           </h2>
-          <Button variant="hero" size="sm" asChild>
-            <Link to="/write"><PenLine className="size-3.5" /> New story</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/write" search={{ type: "blog" }}><PenLine className="size-3.5" /> New blog</Link>
+            </Button>
+            <Button variant="hero" size="sm" asChild>
+              <Link to="/write"><PenLine className="size-3.5" /> New story</Link>
+            </Button>
+          </div>
         </div>
 
         <div className="mt-4">

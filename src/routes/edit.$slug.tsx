@@ -3,11 +3,12 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { categoriesQuery } from "@/lib/data";
+import { categoriesQuery, type StoryType } from "@/lib/data";
 import { useProfile } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { coverFor } from "@/lib/covers";
 import { StoryLanguageSelect, type StoryLanguage } from "@/components/story-language-select";
+import { StoryTypeSelect } from "@/components/story-type-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,7 +46,8 @@ function EditPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
-  const [storyType, setStoryType] = useState<"fiction" | "true_experience">("fiction");
+  const [storyType, setStoryType] = useState<StoryType>("fiction");
+  const isBlog = storyType === "blog";
   const [language, setLanguage] = useState<StoryLanguage>("en");
   const [location, setLocation] = useState("");
   const [anonymous, setAnonymous] = useState(false);
@@ -73,7 +75,7 @@ function EditPage() {
       setTitle(story.title);
       setDescription(story.description ?? "");
       setCategoryId(story.category_id ?? "");
-      setStoryType((story.story_type as "fiction" | "true_experience") ?? "fiction");
+      setStoryType(story.story_type);
       setLanguage((story.language as StoryLanguage) ?? "en");
       setLocation(story.location ?? "");
       setAnonymous(story.is_anonymous ?? false);
@@ -121,7 +123,7 @@ function EditPage() {
   const submit = async (status: "draft" | "pending") => {
     if (!storyId || !profile?.id) return;
     if (!title.trim() || !chapters[0]?.content.trim()) {
-      toast("A title and at least one chapter are required.");
+      toast(isBlog ? "A title and some text are required." : "A title and at least one chapter are required.");
       return;
     }
     setSaving(true);
@@ -132,7 +134,7 @@ function EditPage() {
       .update({
         title: title.trim(),
         description: description.trim() || null,
-        category_id: categoryId || null,
+        category_id: isBlog ? null : categoryId || null,
         story_type: storyType,
         language,
         status,
@@ -194,7 +196,7 @@ function EditPage() {
     <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 sm:px-6">
       <div className="mb-8">
         <p className="eyebrow">Editing draft</p>
-        <h1 className="mt-2 font-display text-4xl eerie-text">Revise your story</h1>
+        <h1 className="mt-2 font-display text-4xl eerie-text">Revise your {isBlog ? "blog" : "story"}</h1>
       </div>
 
       <div className="space-y-6">
@@ -213,7 +215,7 @@ function EditPage() {
 
         {/* Hook */}
         <div>
-          <Label htmlFor="desc">Hook</Label>
+          <Label htmlFor="desc">{isBlog ? "Short summary" : "Hook"}</Label>
           <Textarea
             id="desc"
             value={description}
@@ -264,7 +266,8 @@ function EditPage() {
 
         {/* Category + Type */}
         <div className="grid gap-6 sm:grid-cols-2">
-          <div>
+          {!isBlog && (
+<div>
             <Label>Category</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
               <SelectTrigger className="mt-2">
@@ -277,26 +280,13 @@ function EditPage() {
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Type</Label>
-            <Select
-              value={storyType}
-              onValueChange={(v) => setStoryType(v as "fiction" | "true_experience")}
-            >
-              <SelectTrigger className="mt-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="fiction">Fiction</SelectItem>
-                <SelectItem value="true_experience">True experience</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+)}
+          <StoryTypeSelect value={storyType} onChange={setStoryType} chapterCount={chapters.length} />
         </div>
 
         <StoryLanguageSelect value={language} onChange={setLanguage} />
 
-        {storyType === "true_experience" && (
+        {storyType !== "fiction" && (
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <Label htmlFor="loc">Where did it happen?</Label>
@@ -320,6 +310,7 @@ function EditPage() {
         {/* Chapters */}
         {chapters.map((c, i) => (
           <div key={i} className="ink-panel rounded-lg p-4">
+            {!isBlog && (
             <div className="mb-4">
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-faint">
                 Chapter {i + 1} Title
@@ -343,11 +334,13 @@ function EditPage() {
                 )}
               </div>
             </div>
+            )}
             <Textarea
               value={c.content}
               onChange={(e) => update(i, { content: e.target.value })}
               rows={14}
-              placeholder="It started with a sound I couldn't explain…"
+              aria-label={isBlog ? "Your blog" : `Chapter ${i + 1}`}
+              placeholder={isBlog ? "Tell us what happened, in your own words…" : "It started with a sound I couldn't explain…"}
               className="prose-story resize-y bg-transparent text-base leading-relaxed"
               style={{ fontFamily: "var(--font-reading)" }}
             />
@@ -355,6 +348,7 @@ function EditPage() {
         ))}
 
         <div className="flex flex-wrap items-center justify-between gap-4">
+          {!isBlog && (
           <Button
             variant="outline"
             onClick={() =>
@@ -366,6 +360,7 @@ function EditPage() {
           >
             <Plus /> Add chapter
           </Button>
+          )}
           <p className="text-xs text-faint">
             {words} words · about {readingMinutes(chapters.map((c) => c.content).join(" "))} min
           </p>

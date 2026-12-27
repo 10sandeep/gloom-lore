@@ -1,19 +1,11 @@
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Loader2, UserCheck, UserPlus } from "lucide-react";
-import { toast } from "sonner";
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { BadgeCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  followCountsQuery,
-  followProfile,
-  isFollowingQuery,
-  profileByUsernameQuery,
-  unfollowProfile,
-} from "@/lib/data";
+import { followCountsQuery, profileByUsernameQuery } from "@/lib/data";
 import type { StoryRow } from "@/lib/data";
-import { useAuth, useProfile } from "@/hooks/use-auth";
 import { StoryCard } from "@/components/story-card";
-import { Button } from "@/components/ui/button";
+import { FollowButton } from "@/components/follow-button";
 import { EmptyState } from "@/components/empty-state";
 import { compactNumber } from "@/lib/format";
 
@@ -34,11 +26,6 @@ export const Route = createFileRoute("/u/$username")({
 
 function ProfilePage() {
   const { username } = useParams({ from: "/u/$username" });
-  const qc = useQueryClient();
-
-  /* ── Auth ── */
-  const { user } = useAuth();
-  const { data: myProfile } = useProfile();
 
   /* ── Target profile ── */
   const { data: profile } = useQuery(profileByUsernameQuery(username));
@@ -62,29 +49,6 @@ function ProfilePage() {
 
   /* ── Follow counts ── */
   const { data: counts } = useQuery(followCountsQuery(profile?.id ?? ""));
-
-  /* ── Is following? ── */
-  const { data: isFollowing } = useQuery(isFollowingQuery(myProfile?.id, profile?.id));
-
-  /* ── Follow / Unfollow mutation ── */
-  const isOwnProfile = !!myProfile?.id && myProfile.id === profile?.id;
-
-  const { mutate: toggleFollow, isPending: followBusy } = useMutation({
-    mutationFn: async () => {
-      if (!myProfile?.id || !profile?.id) throw new Error("Not signed in");
-      if (isFollowing) {
-        await unfollowProfile(myProfile.id, profile.id);
-      } else {
-        await followProfile(myProfile.id, profile.id);
-      }
-    },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["is-following", myProfile?.id, profile?.id] });
-      void qc.invalidateQueries({ queryKey: ["follow-counts", profile?.id] });
-      toast(isFollowing ? `Unfollowed @${username}` : `Now following @${username} 🎉`);
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
 
   if (!profile) {
     return <div className="mx-auto max-w-lg px-4 pt-40 pb-24 text-center text-faint">Loading…</div>;
@@ -116,37 +80,7 @@ function ProfilePage() {
           </div>
 
           {/* Follow button */}
-          {!isOwnProfile && (
-            user ? (
-              <Button
-                variant={isFollowing ? "outline" : "hero"}
-                size="lg"
-                disabled={followBusy}
-                onClick={() => toggleFollow()}
-                className="group min-w-[120px]"
-              >
-                {followBusy ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : isFollowing ? (
-                  <>
-                    <UserCheck className="size-4 text-green-600 group-hover:hidden" />
-                    <span className="group-hover:hidden">Following</span>
-                    <span className="hidden group-hover:inline text-destructive">Unfollow</span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="size-4" /> Follow
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button variant="hero" size="lg" asChild>
-                <Link to="/auth">
-                  <UserPlus className="size-4" /> Follow
-                </Link>
-              </Button>
-            )
-          )}
+          <FollowButton profileId={profile.id} username={profile.username} />
         </div>
 
         {/* Bio */}

@@ -3,11 +3,12 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Feather, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { categoriesQuery } from "@/lib/data";
+import { categoriesQuery, type StoryType } from "@/lib/data";
 import { useProfile } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Atmosphere } from "@/components/atmosphere";
 import { StoryLanguageSelect, type StoryLanguage } from "@/components/story-language-select";
+import { StoryTypeSelect } from "@/components/story-type-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,8 @@ import {
 
 export const Route = createFileRoute("/write")({
   component: WritePage,
+  validateSearch: (s: Record<string, unknown>): { type?: "blog" } =>
+    s["type"] === "blog" ? { type: "blog" } : {},
   head: () => ({
     meta: [
       { title: "Write a Horror Story — Galpalipi" },
@@ -98,6 +101,7 @@ const slugify = (s: string) =>
 const readingMinutes = (text: string) => Math.max(1, Math.round(text.trim().split(/\s+/).length / 220));
 
 function WritePage() {
+  const { type: initialType } = Route.useSearch();
   const { data: profile, isLoading } = useProfile();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -106,7 +110,8 @@ function WritePage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
-  const [storyType, setStoryType] = useState<"fiction" | "true_experience">("fiction");
+  const [storyType, setStoryType] = useState<StoryType>(initialType ?? "fiction");
+  const isBlog = storyType === "blog";
   const [language, setLanguage] = useState<StoryLanguage>("en");
   const [location, setLocation] = useState("");
   const [anonymous, setAnonymous] = useState(false);
@@ -160,7 +165,7 @@ function WritePage() {
       await supabase.from("stories").update({
         title: d.title.trim(),
         description: d.description.trim() || null,
-        category_id: d.categoryId || null,
+        category_id: d.storyType === "blog" ? null : d.categoryId || null,
         story_type: d.storyType,
         language: d.language,
         location: d.location.trim() || null,
@@ -191,7 +196,7 @@ function WritePage() {
         title: d.title.trim(),
         description: d.description.trim() || null,
         author_id: profile.id,
-        category_id: d.categoryId || null,
+        category_id: d.storyType === "blog" ? null : d.categoryId || null,
         story_type: d.storyType,
         language: d.language,
         status: "draft",
@@ -245,7 +250,7 @@ function WritePage() {
       return;
     }
     if (status === "pending" && !chapters[0]?.content.trim()) {
-      toast("Write at least one chapter before submitting for review.");
+      toast(isBlog ? "Write your blog before submitting for review." : "Write at least one chapter before submitting for review.");
       return;
     }
     setSaving(true);
@@ -257,7 +262,7 @@ function WritePage() {
       const { error } = await supabase.from("stories").update({
         title: title.trim(),
         description: description.trim() || null,
-        category_id: categoryId || null,
+        category_id: isBlog ? null : categoryId || null,
         story_type: storyType,
         language,
         status,
@@ -291,7 +296,7 @@ function WritePage() {
         title: title.trim(),
         description: description.trim() || null,
         author_id: profile.id,
-        category_id: categoryId || null,
+        category_id: isBlog ? null : categoryId || null,
         story_type: storyType,
         language,
         status,
@@ -343,9 +348,9 @@ function WritePage() {
       <div className="relative mx-auto max-w-3xl px-4 pt-32 pb-24 sm:px-6">
         <p className="eyebrow mb-3">The writing desk</p>
         <h1 className="font-display text-4xl leading-none eerie-text sm:text-5xl">
-          Write something
+          {isBlog ? "Share your" : "Write something"}
           <br />
-          they'll regret reading.
+          {isBlog ? "experience." : "they'll regret reading."}
         </h1>
         <hr className="blood-rule my-10" />
 
@@ -357,20 +362,20 @@ function WritePage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
-              placeholder="The Last Train from Barog"
+              placeholder={isBlog ? "My first solo trip to Puri" : "The Last Train from Barog"}
               className="mt-2 font-title text-lg"
             />
           </div>
 
           <div>
-            <Label htmlFor="desc">Hook</Label>
+            <Label htmlFor="desc">{isBlog ? "Short summary" : "Hook"}</Label>
             <Textarea
               id="desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               maxLength={300}
               rows={3}
-              placeholder="One or two lines that make them click."
+              placeholder={isBlog ? "One or two lines about your blog." : "One or two lines that make them click."}
               className="mt-2"
             />
           </div>
@@ -417,7 +422,8 @@ function WritePage() {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
-            <div>
+            {!isBlog && (
+<div>
               <Label>Category</Label>
               <Select value={categoryId} onValueChange={setCategoryId}>
                 <SelectTrigger className="mt-2">
@@ -432,28 +438,15 @@ function WritePage() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label>Type</Label>
-              <Select
-                value={storyType}
-                onValueChange={(v) => setStoryType(v as typeof storyType)}
-              >
-                <SelectTrigger className="mt-2">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="fiction">Fiction</SelectItem>
-                  <SelectItem value="true_experience">True encounter</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+)}
+            <StoryTypeSelect value={storyType} onChange={setStoryType} chapterCount={chapters.length} />
           </div>
 
           <StoryLanguageSelect value={language} onChange={setLanguage} />
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <Label htmlFor="loc">Where did it happen?</Label>
+              <Label htmlFor="loc">Where did it happen?{isBlog && " (optional)"}</Label>
               <Input
                 id="loc"
                 value={location}
@@ -474,6 +467,7 @@ function WritePage() {
 
           {chapters.map((c, i) => (
             <div key={i} className="ink-panel rounded-lg p-4">
+              {!isBlog && (
               <div className="mb-4">
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-faint">
                   Chapter {i + 1} Title
@@ -497,6 +491,7 @@ function WritePage() {
                 )}
                 </div>
               </div>
+              )}
               <Textarea
                 value={c.content}
                 onChange={(e) => {
@@ -516,13 +511,14 @@ function WritePage() {
                   setTimeout(() => setFocusedChapter(null), 200);
                 }}
                 rows={14}
-                placeholder="It started with a sound I couldn't explain…"
+                aria-label={isBlog ? "Your blog" : `Chapter ${i + 1}`}
+                placeholder={isBlog ? "Tell us what happened, in your own words…" : "It started with a sound I couldn't explain…"}
                 className="prose-story resize-y bg-transparent text-base leading-relaxed"
                 style={{ fontFamily: "var(--font-reading)" }}
               />
 
               {/* Suggestions panel */}
-              {focusedChapter === i && visibleSuggestions.length > 0 && (
+              {!isBlog && focusedChapter === i && visibleSuggestions.length > 0 && (
                 <div className="mt-3 space-y-2">
                   <p className="text-[10px] font-semibold uppercase tracking-widest text-faint">
                     Continue with…
@@ -549,6 +545,7 @@ function WritePage() {
           ))}
 
           <div className="flex flex-wrap items-center justify-between gap-4">
+            {!isBlog && (
             <Button
               variant="outline"
               onClick={() =>
@@ -557,6 +554,7 @@ function WritePage() {
             >
               <Plus /> Add chapter
             </Button>
+            )}
             <p className="text-xs text-faint">
               {words} words · about {readingMinutes(chapters.map((c) => c.content).join(" "))} min
             </p>

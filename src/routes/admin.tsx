@@ -26,9 +26,10 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { adminStatsQuery, categoriesQuery } from "@/lib/data";
+import { adminStatsQuery, categoriesQuery, type StoryType } from "@/lib/data";
 import { useAuth, useProfile } from "@/hooks/use-auth";
 import { StoryLanguageSelect, type StoryLanguage } from "@/components/story-language-select";
+import { StoryTypeSelect } from "@/components/story-type-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -181,7 +182,8 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [storyType, setStoryType] = useState<"fiction" | "true_experience">("fiction");
+  const [storyType, setStoryType] = useState<StoryType>("fiction");
+  const isBlog = storyType === "blog";
   const [language, setLanguage] = useState<StoryLanguage>("en");
   const [location, setLocation] = useState("");
   const [anonymous, setAnonymous] = useState(false);
@@ -222,7 +224,7 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
     if (!profile?.id) { toast.error("Not signed in."); return; }
     if (!title.trim()) { toast("Add a title."); return; }
     if (status === "published" && !chapters[0]?.content.trim()) {
-      toast("Write at least one chapter before publishing.");
+      toast(isBlog ? "Write the blog before publishing." : "Write at least one chapter before publishing.");
       return;
     }
     setSaving(status === "published" ? "publish" : "draft");
@@ -235,7 +237,7 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
       title: title.trim(),
       description: description.trim() || null,
       author_id: profile.id,
-      category_id: categoryId || null,
+      category_id: isBlog ? null : categoryId || null,
       story_type: storyType,
       language,
       status: "draft",
@@ -340,7 +342,8 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
 
       {/* Category + Type */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
+        {!isBlog && (
+<div>
           <Label>Category</Label>
           <Select value={categoryId} onValueChange={setCategoryId}>
             <SelectTrigger className="mt-2"><SelectValue placeholder="Choose a category" /></SelectTrigger>
@@ -349,16 +352,8 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
             </SelectContent>
           </Select>
         </div>
-        <div>
-          <Label>Type</Label>
-          <Select value={storyType} onValueChange={(v) => setStoryType(v as typeof storyType)}>
-            <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="fiction">Fiction</SelectItem>
-              <SelectItem value="true_experience">True encounter</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+)}
+        <StoryTypeSelect value={storyType} onChange={setStoryType} chapterCount={chapters.length} />
       </div>
 
       <StoryLanguageSelect value={language} onChange={setLanguage} />
@@ -381,6 +376,7 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
       {/* Chapters */}
       {chapters.map((c, i) => (
         <div key={i} className="space-y-3 rounded-lg border border-border bg-background p-4">
+          {!isBlog && (
           <div className="flex items-center gap-3">
             <div className="flex-1">
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-faint">
@@ -398,11 +394,12 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
               </Button>
             )}
           </div>
+          )}
           <Textarea
             value={c.content}
             onChange={(e) => update(i, { content: e.target.value })}
             rows={12}
-            placeholder="It started with a sound I couldn't explain…"
+            placeholder={isBlog ? "Tell us what happened, in your own words…" : "It started with a sound I couldn't explain…"}
             className="resize-y text-sm leading-relaxed"
           />
         </div>
@@ -410,9 +407,11 @@ function AdminWriteStory({ onPublished }: { onPublished?: () => void }) {
 
       {/* Add chapter + word count */}
       <div className="flex flex-wrap items-center justify-between gap-3">
+        {!isBlog && (
         <Button variant="outline" onClick={() => setChapters((cs) => [...cs, { title: `Chapter ${cs.length + 1}`, content: "" }])}>
           <Plus className="size-4" /> Add chapter
         </Button>
+        )}
         <p className="text-xs text-faint">
           {words} words · ~{readingMinutes(chapters.map((c) => c.content).join(" "))} min read
         </p>
@@ -654,7 +653,7 @@ function AdminPanel() {
               <div className="rounded-2xl border border-amber-200 bg-amber-50">
                 <div className="flex items-center gap-2 border-b border-amber-200 px-5 py-3">
                   <AlertCircle className="size-4 text-amber-600" />
-                  <h2 className="font-semibold text-amber-800">{pending.length} stories waiting for approval</h2>
+                  <h2 className="font-semibold text-amber-800">{pending.length} posts waiting for approval</h2>
                 </div>
                 <div className="divide-y divide-amber-100">
                   {pending.slice(0, 6).map((s) => {
@@ -664,7 +663,7 @@ function AdminPanel() {
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm truncate">{s.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            by {profile?.display_name ?? "Unknown"} · {s.reading_minutes} min · {timeAgo(s.created_at)}
+                            by {profile?.display_name ?? "Unknown"}{s.story_type === "blog" && " · Blog"} · {s.reading_minutes} min · {timeAgo(s.created_at)}
                           </p>
                         </div>
                         <div className="flex shrink-0 gap-2">
@@ -710,7 +709,7 @@ function AdminPanel() {
                             {s.title}
                           </Link>
                           <p className="text-xs text-muted-foreground">
-                            {profile?.display_name ?? "—"} · {category?.name ?? "—"}
+                            {profile?.display_name ?? "—"} · {s.story_type === "blog" ? "Blog" : (category?.name ?? "—")}
                           </p>
                         </div>
                         <div className="flex items-center gap-3 text-[11px] text-faint shrink-0">
@@ -749,7 +748,7 @@ function AdminPanel() {
                             <StatusBadge status={s.status} />
                           </div>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            {profile?.display_name ?? "Unknown"} · {category?.name ?? "—"} · {s.reading_minutes} min · {timeAgo(s.created_at)}
+                            {profile?.display_name ?? "Unknown"} · {s.story_type === "blog" ? "Blog" : (category?.name ?? "—")} · {s.reading_minutes} min · {timeAgo(s.created_at)}
                           </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
@@ -792,7 +791,7 @@ function AdminPanel() {
                           )}
                         </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {profile?.display_name ?? "—"} · {category?.name ?? "—"} ·{" "}
+                          {profile?.display_name ?? "—"} · {s.story_type === "blog" ? "Blog" : (category?.name ?? "—")} ·{" "}
                           <Eye className="inline size-3" /> {compactNumber(s.view_count)} ·{" "}
                           ⭐ {s.rating} · {timeAgo(s.created_at)}
                         </p>

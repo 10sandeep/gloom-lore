@@ -1,5 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+export type StoryType = Database["public"]["Enums"]["story_type"];
 
 export type StoryRow = {
   id: string;
@@ -53,7 +56,7 @@ const STORY_SELECT_CAT_INNER = `
 export type DiscoverFilters = {
   sort?: "trending" | "newest" | "most_read" | "top_rated" | undefined;
   category?: string | undefined;
-  type?: "all" | "true_experience" | "fiction" | undefined;
+  type?: "all" | StoryType | undefined; // "all" means every story, not blogs
   length?: "all" | "short" | "long" | undefined;
   language?: "all" | "en" | "hi" | "or" | undefined;
   q?: string | undefined;
@@ -95,7 +98,10 @@ export const storiesQuery = (filters: DiscoverFilters = {}, limit = 24, page = 0
         q = (q as ReturnType<typeof q.eq>).eq("categories.slug", filters.category);
       }
       if (filters.type && filters.type !== "all") {
-        q = q.eq("story_type", filters.type as never);
+        q = q.eq("story_type", filters.type);
+      } else {
+        // Blogs have their own page and stay out of the horror listings
+        q = q.in("story_type", ["fiction", "true_experience"]);
       }
       if (filters.language && filters.language !== "all") {
         q = q.eq("language", filters.language);
